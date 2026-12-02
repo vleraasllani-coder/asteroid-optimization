@@ -45,13 +45,16 @@ def vlereso(rendi, pikat):
     return (x, rez) if is_valid(rez) else None
 
 
-def fqinji(rendi, pikat, rng):
-    """Bën një ndryshim të vogël të rastit dhe kthen (rendi, pikat) të rinj."""
+def fqinji(rendi, pikat, rng, hapi_max=HAPI_MAX):
+    """Bën një ndryshim të vogël të rastit dhe kthen (rendi, pikat) të rinj.
+
+    hapi_max: zhvendosja më e madhe e një pike (Simulated Annealing e ndryshon)
+    """
     rendi, pikat = list(rendi), list(pikat)  # kopje, që e vjetra të mos prishet
     if rng.random() < 0.5:
         # a) zhvendos një pikë ndarëse majtas ose djathtas
         i = rng.randrange(len(pikat))
-        pikat[i] += rng.choice((-1, 1)) * rng.uniform(HAPI_MIN, HAPI_MAX)
+        pikat[i] += rng.choice((-1, 1)) * rng.uniform(HAPI_MIN, hapi_max)
     else:
         # b) ndërro vendet e dy stacioneve në rend
         i, j = rng.sample(range(N_STACIONE), 2)
@@ -100,8 +103,9 @@ def vizato(historite, rruga):
     ax.grid(axis="y", color="#e6e6e6", lw=0.8)
     ax.set_axisbelow(True)
     ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(frameon=False, loc="lower right")
-    fig.tight_layout()
+    # Legjenda poshtë grafikut, që të mos mbulojë vijat
+    fig.legend(frameon=False, loc="lower center", ncol=4)
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
     fig.savefig(rruga, dpi=150)
     plt.close(fig)
 
