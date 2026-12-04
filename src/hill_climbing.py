@@ -1,6 +1,25 @@
-"""Hill Climbing: nis nga Greedy dhe e përmirëson zgjidhjen me hapa të vegjël.
+"""Hill Climbing: përmirëson zgjidhjen me ndryshime të vogla.
 
-Ekzekutimi:  python src/hill_climbing.py
+Çfarë bën:
+    Nis nga zgjidhja e Greedy-t dhe provon ndryshime të vogla. Mban vetëm
+    ato që nuk e përkeqësojnë zgjidhjen, si dikush që ngjitet në kodër dhe
+    nuk bën kurrë hap poshtë.
+
+Si funksionon:
+    1. Nis nga dritaret e Greedy-t.
+    2. Bën një ndryshim të vogël: zhvendos pak kufirin mes dy dritareve,
+       ose u ndërron radhën dy stacioneve.
+    3. I cakton asteroidet me Greedy dhe e vlerëson zgjidhjen.
+    4. Nëse nuk doli më keq, e mban. Përndryshe kthehet mbrapsht.
+    5. E përsërit këtë 3000 herë.
+
+Rezultati:
+    M_min = 7.912. Pastaj ngec, sepse çdo ndryshim i vogël e përkeqëson.
+
+Pse e përdorëm:
+    Është mënyra më e thjeshtë për të përmirësuar një zgjidhje ekzistuese.
+
+Si ekzekutohet:  python src/hill_climbing.py
 """
 import json
 import random

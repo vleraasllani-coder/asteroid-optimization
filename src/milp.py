@@ -1,6 +1,28 @@
-"""MILP: caktimi optimal i asteroideve për dritare të fiksuara.
+"""MILP: gjen caktimin më të mirë të asteroideve për dritare të dhëna.
 
-Ekzekutimi, nga rrënja e projektit:  python src/milp.py
+Çfarë bën:
+    Kur dritaret janë të caktuara, gjen se cilin asteroid duhet t'i
+    dërgojmë cilit stacion. E shkruan problemin si model matematik dhe ia
+    jep një programi të gatshëm zgjidhjeje (HiGHS).
+
+Si funksionon:
+    1. Për çdo mbërritje të mundshme brenda dritareve, krijon një pyetje
+       po/jo: "a e përdorim këtë?".
+    2. Shton rregullat: çdo asteroid përdoret më së shumti një herë, dhe
+       çdo stacion merr nga çdo material të paktën sa M_min.
+    3. HiGHS kërkon përgjigjet që e bëjnë M_min sa më të madh.
+    4. Versioni i lehtë (LP) lejon edhe copa asteroidesh. Është shumë i
+       shpejtë dhe tregon kufirin që nuk mund të kalohet.
+
+Rezultati:
+    M_min = 9.227 te dritaret e dhëna nga një hibrid i mëparshëm. Te
+    dritaret e Greedy-t, M_min u rrit nga 5.151 në 7.909.
+
+Pse e përdorëm:
+    Sepse cakton shumë më mirë se Greedy: me të njëjtat dritare, rezultati
+    rritet nga 6% deri në 54%.
+
+Si ekzekutohet, nga rrënja e projektit:  python src/milp.py
 (esa_udp.py e kërkon databazën te ./data/spoc/scheduling/candidates.txt)
 """
 import json

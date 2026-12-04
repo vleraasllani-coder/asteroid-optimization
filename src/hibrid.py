@@ -1,14 +1,33 @@
-"""Hibridi: Simulated Annealing zgjedh dritaret sipas LP-së, MILP cakton në fund.
+"""Hibridi: kërkon dritaret me Simulated Annealing dhe i cakton asteroidet me MILP.
 
-Ekzekutimi, nga rrënja e projektit (esa_udp.py e kërkon databazën te
+Çfarë bën:
+    Bashkon dy metoda. Simulated Annealing kërkon dritare të mira. MILP
+    cakton asteroidet në mënyrën më të mirë.
+
+Si funksionon:
+    1. Ndryshon pak dritaret, si te Simulated Annealing.
+    2. I vlerëson me LP, versionin e shpejtë të MILP-së, në vend të Greedy-t.
+    3. Mban 5 grupet më të mira të dritareve.
+    4. Për secilin nga këto 5, zgjidh MILP-në e plotë dhe mban më të mirin.
+    5. E ruan zgjidhjen vetëm nëse e pranon edhe kodi i ESA-s.
+
+Rezultati:
+    M_min = 9.398 me ekzekutimet a dhe b. Me kërkimin më të gjatë (profili c),
+    M_min = 9.464: rezultati ynë më i mirë.
+
+Pse e përdorëm:
+    Sepse LP i vlerëson dritaret shumë më saktë se Greedy, ndaj kërkimi
+    shkon në drejtimin e duhur.
+
+Si ekzekutohet, nga rrënja e projektit (esa_udp.py e kërkon databazën te
 ./data/spoc/scheduling/candidates.txt):
 
-    python src/hibrid.py                  # ekzekutimet a dhe b, si më parë
+    python src/hibrid.py                  # ekzekutimet a dhe b
     python src/hibrid.py --profili c --seeds 21 22 23
     python src/hibrid.py --nisja solutions/milp.json --iterime 5000 \\
         --t0 0.05 --t1 0.003 --seeds 7
 
-Kur jepen disa seed-e, ato ekzekutohen paralelisht, një proces për secilin.
+Kur jepen disa seed-e, ato ekzekutohen njëkohësisht, një proces për secilin.
 """
 import argparse
 import json

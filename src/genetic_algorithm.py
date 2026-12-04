@@ -1,6 +1,26 @@
-"""Genetic Algorithm: një popullsi zgjidhjesh që kryqëzohen dhe ndryshojnë.
+"""Genetic Algorithm: përmirëson një grup zgjidhjesh, si te evolucioni.
 
-Ekzekutimi, nga rrënja e projektit:  python src/genetic_algorithm.py
+Çfarë bën:
+    Mban 30 zgjidhje njëherësh. Të mirat përzihen me njëra-tjetrën dhe
+    krijojnë zgjidhje të reja, si prindërit dhe fëmijët.
+
+Si funksionon:
+    1. Krijon 30 zgjidhje: atë të Greedy-t dhe 29 variante të saj.
+    2. Zgjedh prindërit me "turne": merr 3 zgjidhje rastësisht dhe mban
+       më të mirën.
+    3. Përzien dy prindër dhe krijon një fëmijë me pjesë nga të dy.
+    4. Ndonjëherë i bën fëmijës një ndryshim të vogël të rastit.
+    5. 2 zgjidhjet më të mira kalojnë pa ndryshim. E përsërit këtë për
+       100 gjenerata.
+
+Rezultati:
+    M_min = 8.140, më i miri nga metodat që caktojnë asteroidet me Greedy.
+    Me 10 seed-e të tjera, mesatarja doli më e ulët.
+
+Pse e përdorëm:
+    Për të provuar një metodë që kërkon me shumë zgjidhje njëherësh.
+
+Si ekzekutohet, nga rrënja e projektit:  python src/genetic_algorithm.py
 (esa_udp.py e kërkon databazën te ./data/spoc/scheduling/candidates.txt)
 """
 import json

@@ -1,6 +1,24 @@
-"""Random Search: metoda më e thjeshtë, si pikë krahasimi për metodat e tjera.
+"""Random Search: provon zgjidhje krejt të rastit dhe mban më të mirën.
 
-Ekzekutimi:  python src/random_search.py
+Çfarë bën:
+    Krijon shumë zgjidhje me hamendje dhe ruan më të mirën. Është metoda më
+    e thjeshtë, që na shërben si pikë krahasimi.
+
+Si funksionon:
+    1. Hap 12 stacionet me radhë të rastit, me dritare kohore të rastit.
+    2. Çdo asteroidi i jep rastësisht një nga mbërritjet e lejuara.
+    3. E vlerëson zgjidhjen.
+    4. Nëse është më e mirë se e mëparshmja, e mban.
+    5. E përsërit këtë 2000 herë.
+
+Rezultati:
+    M_min = 1.693. Shumica e provave marrin 0, sepse të paktën një stacion
+    mbetet pa ndonjë material.
+
+Pse e përdorëm:
+    Që të shohim sa më mirë bëjnë metodat e zgjuara krahasuar me hamendjen.
+
+Si ekzekutohet:  python src/random_search.py
 """
 import json
 import random

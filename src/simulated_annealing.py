@@ -1,6 +1,27 @@
-"""Simulated Annealing: si Hill Climbing, por pranon ndonjëherë hapa më të këqij.
+"""Simulated Annealing: si Hill Climbing, por ndonjëherë pranon edhe hapa më të këqij.
 
-Ekzekutimi:  python src/simulated_annealing.py
+Çfarë bën:
+    Përmirëson zgjidhjen me ndryshime të vogla. Ndryshe nga Hill Climbing,
+    ndonjëherë pranon edhe një hap më të keq, që të mos ngecë.
+
+Si funksionon:
+    1. Nis nga dritaret e Greedy-t.
+    2. Bën një ndryshim të vogël dhe e vlerëson zgjidhjen.
+    3. Nëse doli më mirë, e pranon. Nëse doli më keq, e pranon ndonjëherë.
+    4. Një vlerë e quajtur "temperaturë" vendos sa shpesh. Në fillim është
+       e lartë, ndaj kërkimi është i lirë. Pastaj bie, dhe kërkimi bëhet
+       më i kujdesshëm.
+    5. Ruan gjithmonë zgjidhjen më të mirë që ka parë.
+
+Rezultati:
+    M_min = 7.836 me 3000 hapa. Me 10 seed-e të tjera, mesatarisht
+    pak më mirë se Hill Climbing.
+
+Pse e përdorëm:
+    Për të parë nëse pranimi i hapave të këqij ndihmon të dalim nga një
+    zgjidhje ku jemi ngecur.
+
+Si ekzekutohet:  python src/simulated_annealing.py
 """
 import json
 import math

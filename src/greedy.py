@@ -1,6 +1,23 @@
-"""Greedy: ndërton një zgjidhje hap pas hapi, me zgjedhjen më të mirë të çastit.
+"""Greedy: ndërton zgjidhjen hap pas hapi, duke ndihmuar stacionin më të dobët.
 
-Ekzekutimi:  python src/greedy.py
+Çfarë bën:
+    Cakton asteroidet një nga një. Në çdo hap zgjedh atë që duket më e mira
+    në atë çast, pa u kthyer më pas.
+
+Si funksionon:
+    1. I ndan 80 ditët në 12 dritare, një për çdo stacion. Dritaret e para
+       janë më të gjata, sepse në fillim mbërrijnë pak asteroide.
+    2. I rendit asteroidet: në fillim ata që kanë më pak mundësi.
+    3. Çdo asteroid e dërgon atje ku ndihmon më shumë stacionin më të dobët.
+    4. Nuk e ndryshon kurrë një zgjedhje të bërë.
+
+Rezultati:
+    M_min = 5.151, në më pak se një të dhjetën e sekondës.
+
+Pse e përdorëm:
+    Është shumë i shpejtë dhe jep një pikënisje të mirë për metodat e tjera.
+
+Si ekzekutohet:  python src/greedy.py
 """
 import json
 import time

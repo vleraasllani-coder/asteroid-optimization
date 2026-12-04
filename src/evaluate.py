@@ -1,6 +1,28 @@
-"""Vlerësuesi i zgjidhjeve për ESA SpOC – Delivery Scheduling.
+"""Vlerësuesi: kontrollon një zgjidhje dhe i jep notë.
 
-Ekzekutimi i testit:  python src/evaluate.py
+Çfarë bën:
+    Merr një zgjidhje dhe tregon dy gjëra: a i respekton rregullat e ESA-s
+    dhe sa e mirë është. Nota quhet M_min: masa më e vogël që merr cilido
+    stacion nga cilido material. Sa më e madhe, aq më mirë.
+
+Si funksionon:
+    1. Lexon databazën: kur mund të mbërrijë çdo asteroid te çdo stacion
+       dhe sa material sjell.
+    2. Kontrollon që çdo asteroid shfaqet saktësisht një herë.
+    3. Kontrollon që dritaret e stacioneve nuk prekin njëra-tjetrën dhe
+       që mes tyre ka më shumë se 1 ditë pushim.
+    4. Kontrollon që çdo asteroid mbërrin kur stacioni i tij është i hapur.
+    5. Mbledh materialet për çdo stacion dhe gjen më të voglin: ky është M_min.
+
+Rezultati:
+    Nuk kërkon zgjidhje, vetëm i vlerëson. Për 202 zgjidhje jep të njëjtën
+    notë si kodi zyrtar i ESA-s.
+
+Pse e përdorëm:
+    Çdo algoritëm ka nevojë për një gjyqtar të saktë që i thotë sa e mirë
+    është zgjidhja.
+
+Si ekzekutohet (testet):  python src/evaluate.py
 """
 import json
 from collections import Counter
