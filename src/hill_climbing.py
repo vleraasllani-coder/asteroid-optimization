@@ -45,16 +45,17 @@ def vlereso(rendi, pikat):
     return (x, rez) if is_valid(rez) else None
 
 
-def fqinji(rendi, pikat, rng, hapi_max=HAPI_MAX):
+def fqinji(rendi, pikat, rng, hapi_max=HAPI_MAX, hapi_min=HAPI_MIN):
     """Bën një ndryshim të vogël të rastit dhe kthen (rendi, pikat) të rinj.
 
-    hapi_max: zhvendosja më e madhe e një pike (Simulated Annealing e ndryshon)
+    hapi_max, hapi_min: zhvendosja më e madhe dhe më e vogël e një pike
+    (Simulated Annealing dhe hibridi i ndryshojnë)
     """
     rendi, pikat = list(rendi), list(pikat)  # kopje, që e vjetra të mos prishet
     if rng.random() < 0.5:
         # a) zhvendos një pikë ndarëse majtas ose djathtas
         i = rng.randrange(len(pikat))
-        pikat[i] += rng.choice((-1, 1)) * rng.uniform(HAPI_MIN, hapi_max)
+        pikat[i] += rng.choice((-1, 1)) * rng.uniform(hapi_min, hapi_max)
     else:
         # b) ndërro vendet e dy stacioneve në rend
         i, j = rng.sample(range(N_STACIONE), 2)
