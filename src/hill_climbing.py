@@ -38,13 +38,14 @@ RRENJA = Path(__file__).resolve().parent.parent
 HAPI_MIN, HAPI_MAX = 0.1, 2.0  # sa ditë zhvendoset një pikë ndarëse
 
 
-def ndertoj_dritaret(rendi, pikat):
+def ndertoj_dritaret(rendi, pikat, hendeku=HENDEKU):
     """Kthen dritaret sipas stacionit, ose None nëse pikat s'lejojnë dritare.
 
     rendi[k] = stacioni (1..12) që hapet i k-ti
     pikat    = 11 pikat ku mbarojnë 11 dritaret e para
+    hendeku  = pushimi mes dy dritareve (duhet më shumë se 1 ditë)
     """
-    fillimet = [0.0] + [p + HENDEKU for p in pikat]
+    fillimet = [0.0] + [p + hendeku for p in pikat]
     mbarimet = list(pikat) + [DITE_MAX]
     if any(ti >= tf for ti, tf in zip(fillimet, mbarimet)):
         return None
