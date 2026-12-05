@@ -20,7 +20,7 @@ Rezultati:
 
 Pse e përdorëm:
     Sepse cakton shumë më mirë se Greedy: me të njëjtat dritare, rezultati
-    rritet nga 6% deri në 54%.
+    rritet nga 6% deri në 53%.
 
 Si ekzekutohet, nga rrënja e projektit:  python src/milp.py
 (esa_udp.py e kërkon databazën te ./data/spoc/scheduling/candidates.txt)
