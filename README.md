@@ -1,6 +1,6 @@
 # Planifikimi i dërgesave të asteroideve (ESA SpOC)
 
-Ky projekt zgjidh problemin e ESA-s për dërgimin e asteroideve te stacionet hapësinore, me 11 algoritme. Rezultati më i mirë është **M_min = 9.524**.
+Ky projekt zgjidh problemin e ESA-s për dërgimin e asteroideve te stacionet hapësinore, me 12 algoritme. Rezultati më i mirë është **M_min = 9.584**.
 
 ## 1. Problemi
 
@@ -20,9 +20,9 @@ https://optimize.esa.int/challenge/spoc-delivery-scheduling/About
 
 ## 2. Rezultati kryesor
 
-**M_min = 9.524**, me algoritmin **LNS (Large Neighbourhood Search)**.
+**M_min = 9.584**, me **SA global + MILP + LNS**: Simulated Annealing global gjeti një rend të ri stacionesh, MILP caktoi asteroidet, dhe LNS e përmirësoi më tej.
 
-Zgjidhja ndodhet te `solutions/lns.json`. E kontrolluam me kodin tonë dhe me kodin zyrtar të ESA-s (`src/esa_udp.py`): të dy japin 9.524454, dhe zgjidhja i plotëson të gjitha rregullat.
+Zgjidhja ndodhet te `solutions/sa_global.json`. E kontrolluam me kodin tonë dhe me kodin zyrtar të ESA-s (`src/esa_udp.py`): të dy japin 9.583729, dhe zgjidhja i plotëson të gjitha rregullat.
 
 ## 3. Algoritmet
 
@@ -39,12 +39,15 @@ Zgjidhja ndodhet te `solutions/lns.json`. E kontrolluam me kodin tonë dhe me ko
 | Hibrid i përmirësuar | hibrid | 9.464 | `src/hibrid.py --profili c` |
 | Iterated Local Search | hibrid | 9.520 | `src/ils.py` |
 | MILP i përbashkët | metodë e saktë | 9.522 | `src/milp_i_perbashket.py` |
-| **LNS** | hibrid | **9.524** | `src/lns.py` |
+| LNS | hibrid | 9.524 | `src/lns.py` |
+| SA global + MILP | hibrid | 9.563 | `src/sa_global.py` |
+| **SA global + MILP + LNS** | hibrid | **9.584** | `src/sa_global.py` + `src/lns.py` |
 
 Shënime:
 - Shembulli i ESA-s i dërgon vetëm 12 asteroide, një për çdo stacion. Disa prej tyre nuk sjellin fare materialin C, prandaj M_min = 0.
 - Hill Climbing e quajmë heuristikë, sepse ndalet te zgjidhja e parë e mirë që gjen dhe nuk kërkon më tej.
 - LNS: MILP i përbashkët përsëritet rreth zgjidhjes më të mirë, me rreze të rastit 0.5–2 ditë.
+- Ndryshimi i rendit të stacioneve ishte hapi vendimtar. Me rendin e vjetër kufiri teorik ishte rreth 9.547; me rendin e ri LP jep 9.61.
 - Algoritmet nuk patën të njëjtën kohë. MILP dhe hibridet nisën nga dritaret që kishin gjetur algoritmet e mëparshme.
 
 ## 4. Ideja kryesore
@@ -64,8 +67,9 @@ Problemi ka **dy nivele**:
 - Në fund, për dritaret më të mira, MILP bën caktimin e saktë.
 - MILP i përbashkët shkon një hap më tej: nis nga zgjidhja ILS dhe, për të njëjtin rend stacionesh, zgjedh me një model të vetëm edhe kufijtë e dritareve (±0.5 ditë), edhe asteroidet.
 - LNS e përsërit MILP-në e përbashkët shumë herë: çdo herë nis nga zgjidhja më e mirë dhe i lë kufijtë të lëvizin 0.5, 1, 1.5 ose 2 ditë.
+- Të gjitha këto e mbanin pothuajse të njëjtin rend stacionesh. SA global e ndryshon lirshëm edhe rendin: ndërron stacione, i zhvendos në vende të tjera dhe lëviz kufijtë. Gjeti rendin [2, 3, 9, 4, 10, 11, 6, 7, 1, 8, 12, 5], dhe LNS mbi këtë rend dha 9.584.
 
-**Materiali C e kufizon rezultatin.** Mesatarisht, një mbërritje sjell 0.35 nga A, 0.28 nga B, por vetëm 0.23 nga C. Në 3506 nga 13 920 mbërritje, materiali C mungon fare. Te zgjidhja më e mirë, në 8 nga 12 stacionet, materiali më i pakët është C.
+**Materiali C e kufizon rezultatin.** Mesatarisht, një mbërritje sjell 0.35 nga A, 0.28 nga B, por vetëm 0.23 nga C. Në 3506 nga 13 920 mbërritje, materiali C mungon fare. Te zgjidhja më e mirë, në 9 nga 12 stacionet, materiali më i pakët është C.
 
 ## 5. Figurat
 
@@ -77,7 +81,7 @@ Problemi ka **dy nivele**:
 
 ![Greedy kundrejt MILP](figures/14_greedy_vs_milp.png)
 
-**Zgjidhja më e mirë (LNS), e vizatuar me kodin e ESA-s.** Sipër: sa material merr çdo stacion. Poshtë: dritaret e stacioneve dhe asteroidet që zgjodhëm.
+**Zgjidhja më e mirë (SA global + MILP + LNS), e vizatuar me kodin e ESA-s.** Sipër: sa material merr çdo stacion. Poshtë: dritaret e stacioneve dhe asteroidet që zgjodhëm.
 
 ![Zgjidhja më e mirë](figures/15_zgjidhja_me_e_mire.png)
 
@@ -126,7 +130,8 @@ python src/greedy.py          # Greedy, disa sekonda
 python src/milp.py            # MILP mbi dritaret e dhëna
 python src/ils.py --verifiko  # kontrollon zgjidhjen ILS (rreth 5 minuta)
 python src/milp_i_perbashket.py --verifiko  # kontrollon zgjidhjen e MILP-së së përbashkët
-python src/lns.py --verifiko  # kontrollon zgjidhjen më të mirë (disa sekonda)
+python src/lns.py --verifiko  # kontrollon zgjidhjen LNS
+python src/sa_global.py --verifiko  # kontrollon zgjidhjen më të mirë (disa sekonda)
 ```
 
 Kërkime më të gjata:

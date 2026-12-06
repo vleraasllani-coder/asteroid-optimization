@@ -306,9 +306,12 @@ def verifiko(rruga=RRUGA):
     with open(rruga, encoding="utf-8") as f:
         x = json.load(f)["x"]
     yni, esa = evaluate(x), udp.fitness(x)
+    lb, ub = udp.get_bounds()
+    brenda = all(p <= v <= l for p, v, l in zip(lb, x, ub))
     print(f"M_min = {-float(esa[0]):.6f} (ESA), {yni[0]:.6f} (ne)")
     print(f"E vlefshme: te ESA {'Po' if is_valid(esa) else 'Jo'}, "
-          f"te ne {'Po' if is_valid(yni) else 'Jo'}")
+          f"te ne {'Po' if is_valid(yni) else 'Jo'}, "
+          f"brenda kufijve: {'Po' if brenda else 'Jo'}")
 
 
 def main():
