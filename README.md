@@ -1,6 +1,6 @@
 # Planifikimi i dërgesave të asteroideve (ESA SpOC)
 
-Ky projekt zgjidh problemin e ESA-s për dërgimin e asteroideve te stacionet hapësinore, me 10 algoritme. Rezultati më i mirë është **M_min = 9.522**.
+Ky projekt zgjidh problemin e ESA-s për dërgimin e asteroideve te stacionet hapësinore, me 11 algoritme. Rezultati më i mirë është **M_min = 9.524**.
 
 ## 1. Problemi
 
@@ -20,9 +20,9 @@ https://optimize.esa.int/challenge/spoc-delivery-scheduling/About
 
 ## 2. Rezultati kryesor
 
-**M_min = 9.522**, me algoritmin **MILP i përbashkët**.
+**M_min = 9.524**, me algoritmin **LNS (Large Neighbourhood Search)**.
 
-Zgjidhja ndodhet te `solutions/milp_i_perbashket.json`. E kontrolluam me kodin tonë dhe me kodin zyrtar të ESA-s (`src/esa_udp.py`): të dy japin 9.522, dhe zgjidhja i plotëson të gjitha rregullat.
+Zgjidhja ndodhet te `solutions/lns.json`. E kontrolluam me kodin tonë dhe me kodin zyrtar të ESA-s (`src/esa_udp.py`): të dy japin 9.524454, dhe zgjidhja i plotëson të gjitha rregullat.
 
 ## 3. Algoritmet
 
@@ -38,11 +38,13 @@ Zgjidhja ndodhet te `solutions/milp_i_perbashket.json`. E kontrolluam me kodin t
 | Hibrid SA + LP + MILP | hibrid | 9.398 | `src/hibrid.py` |
 | Hibrid i përmirësuar | hibrid | 9.464 | `src/hibrid.py --profili c` |
 | Iterated Local Search | hibrid | 9.520 | `src/ils.py` |
-| **MILP i përbashkët** | metodë e saktë | **9.522** | `src/milp_i_perbashket.py` |
+| MILP i përbashkët | metodë e saktë | 9.522 | `src/milp_i_perbashket.py` |
+| **LNS** | hibrid | **9.524** | `src/lns.py` |
 
 Shënime:
 - Shembulli i ESA-s i dërgon vetëm 12 asteroide, një për çdo stacion. Disa prej tyre nuk sjellin fare materialin C, prandaj M_min = 0.
 - Hill Climbing e quajmë heuristikë, sepse ndalet te zgjidhja e parë e mirë që gjen dhe nuk kërkon më tej.
+- LNS: MILP i përbashkët përsëritet rreth zgjidhjes më të mirë, me rreze të rastit 0.5–2 ditë.
 - Algoritmet nuk patën të njëjtën kohë. MILP dhe hibridet nisën nga dritaret që kishin gjetur algoritmet e mëparshme.
 
 ## 4. Ideja kryesore
@@ -61,8 +63,9 @@ Problemi ka **dy nivele**:
 - ILS i lëviz kufijtë e dritareve vetëm aty ku një mbërritje hyn ose del nga dritarja, sepse vetëm atje ndryshon LP.
 - Në fund, për dritaret më të mira, MILP bën caktimin e saktë.
 - MILP i përbashkët shkon një hap më tej: nis nga zgjidhja ILS dhe, për të njëjtin rend stacionesh, zgjedh me një model të vetëm edhe kufijtë e dritareve (±0.5 ditë), edhe asteroidet.
+- LNS e përsërit MILP-në e përbashkët shumë herë: çdo herë nis nga zgjidhja më e mirë dhe i lë kufijtë të lëvizin 0.5, 1, 1.5 ose 2 ditë.
 
-**Materiali C e kufizon rezultatin.** Mesatarisht, një mbërritje sjell 0.35 nga A, 0.28 nga B, por vetëm 0.23 nga C. Në 3506 nga 13 920 mbërritje, materiali C mungon fare. Te zgjidhja më e mirë, në 10 nga 12 stacionet, materiali më i pakët është C.
+**Materiali C e kufizon rezultatin.** Mesatarisht, një mbërritje sjell 0.35 nga A, 0.28 nga B, por vetëm 0.23 nga C. Në 3506 nga 13 920 mbërritje, materiali C mungon fare. Te zgjidhja më e mirë, në 8 nga 12 stacionet, materiali më i pakët është C.
 
 ## 5. Figurat
 
@@ -74,7 +77,7 @@ Problemi ka **dy nivele**:
 
 ![Greedy kundrejt MILP](figures/14_greedy_vs_milp.png)
 
-**Zgjidhja më e mirë (MILP i përbashkët), e vizatuar me kodin e ESA-s.** Sipër: sa material merr çdo stacion. Poshtë: dritaret e stacioneve dhe asteroidet që zgjodhëm.
+**Zgjidhja më e mirë (LNS), e vizatuar me kodin e ESA-s.** Sipër: sa material merr çdo stacion. Poshtë: dritaret e stacioneve dhe asteroidet që zgjodhëm.
 
 ![Zgjidhja më e mirë](figures/15_zgjidhja_me_e_mire.png)
 
@@ -122,7 +125,8 @@ python src/check_evaluate.py  # vlerësuesi ynë kundrejt atij të ESA-s
 python src/greedy.py          # Greedy, disa sekonda
 python src/milp.py            # MILP mbi dritaret e dhëna
 python src/ils.py --verifiko  # kontrollon zgjidhjen ILS (rreth 5 minuta)
-python src/milp_i_perbashket.py --verifiko  # kontrollon zgjidhjen më të mirë (disa sekonda)
+python src/milp_i_perbashket.py --verifiko  # kontrollon zgjidhjen e MILP-së së përbashkët
+python src/lns.py --verifiko  # kontrollon zgjidhjen më të mirë (disa sekonda)
 ```
 
 Kërkime më të gjata:

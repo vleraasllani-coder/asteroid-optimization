@@ -62,14 +62,18 @@ RREZJA = 0.5              # sa ditë mund të lëvizë çdo kufi
 GJYSMA = HENDEKU_ILS / 2  # kufiri është në mes të pushimit mes dy dritareve
 
 
-def lexo_nisjen():
-    """Kthen (rendi, kufijte, caktimet) nga solutions/ils.json.
+def lexo_nisjen(rruga=RRENJA / "solutions" / "ils.json"):
+    """Kthen (rendi, kufijte, caktimet) nga një zgjidhje e ruajtur.
 
     kufijte[k] është mesi i pushimit mes dritares k dhe k+1 sipas rendit.
     caktimet = {asteroid: (stacion, mundësi)}.
     """
-    with open(RRENJA / "solutions" / "ils.json", encoding="utf-8") as f:
-        x = json.load(f)["x"]
+    with open(rruga, encoding="utf-8") as f:
+        return nga_x(json.load(f)["x"])
+
+
+def nga_x(x):
+    """Kthen (rendi, kufijte, caktimet) nga vektori x."""
     dritaret = [x[i:i + 2] for i in range(0, N_KOHE, 2)]
     rendi = sorted(range(1, N_STACIONE + 1), key=lambda s: dritaret[s - 1][0])
     kufijte = [(dritaret[s1 - 1][1] + dritaret[s2 - 1][0]) / 2
@@ -79,8 +83,8 @@ def lexo_nisjen():
     return rendi, kufijte, caktimet
 
 
-def ndertoj_modelin(rendi, kufijte):
-    """Ndërton modelin MILP.
+def ndertoj_modelin(rendi, kufijte, rrezja=RREZJA):
+    """Ndërton modelin MILP; çdo kufi lëviz deri në "rrezja" ditë.
 
     Kthen (lp, mundesite, vendet):
       mundesite[j] = (a, s, o, t, masat) për kolonën j,
@@ -88,8 +92,8 @@ def ndertoj_modelin(rendi, kufijte):
                      vijnë pas x-ve, dhe kolona e fundit është M_min.
     """
     pozita = {s: i for i, s in enumerate(rendi)}  # stacioni -> vendi në rend
-    poshte = [k - RREZJA for k in kufijte]
-    lart = [k + RREZJA for k in kufijte]
+    poshte = [k - rrezja for k in kufijte]
+    lart = [k + rrezja for k in kufijte]
 
     # 1. Vendet e mundshme të çdo kufiri: aty ku hyn një mbërritje e stacionit majtas
     vendet = [set() for _ in kufijte]
@@ -211,7 +215,7 @@ def ndertoj_modelin(rendi, kufijte):
 
 
 def nisja_e_ngrohte(mundesite, vendet, kufijte, caktimet, m_min):
-    """Vlerat e kolonave për zgjidhjen ILS."""
+    """Vlerat e kolonave për zgjidhjen e nisjes."""
     vlerat = [1.0 if caktimet.get(a) == (s, o) else 0.0
               for a, s, o, _, _ in mundesite]
     for k, v in enumerate(vendet):
@@ -222,7 +226,22 @@ def nisja_e_ngrohte(mundesite, vendet, kufijte, caktimet, m_min):
 def zgjidh(minuta, seed):
     """Zgjidh modelin. Kthen (x, rezultati, gap, rendi, kufijte) ose None."""
     rendi, kufijte, caktimet_ils = lexo_nisjen()
-    lp, mundesite, vendet = ndertoj_modelin(rendi, kufijte)
+    with open(RRENJA / "solutions" / "ils.json", encoding="utf-8") as f:
+        m_ils = json.load(f)["M_min"]
+    rezultati = zgjidh_modelin(rendi, kufijte, caktimet_ils, m_ils,
+                               RREZJA, minuta, seed)
+    if rezultati is None:
+        return None
+    x, rez, gap, kufijte_rinj = rezultati
+    return x, rez, gap, rendi, kufijte_rinj
+
+
+def zgjidh_modelin(rendi, kufijte, caktimet_nisje, m_nisje, rrezja, minuta, seed):
+    """Ndërton dhe zgjidh modelin rreth kufijve të dhënë, me nisje të ngrohtë.
+
+    Kthen (x, rezultati, gap, kufijte_rinj) ose None.
+    """
+    lp, mundesite, vendet = ndertoj_modelin(rendi, kufijte, rrezja)
     print(f"Modeli: {len(mundesite)} mbërritje, "
           f"{sum(len(v) for v in vendet)} vende kufijsh, {lp.num_row_} kufizime",
           flush=True)
@@ -232,11 +251,10 @@ def zgjidh(minuta, seed):
     h.setOptionValue("random_seed", seed)
     h.passModel(lp)
 
-    # Nisja e ngrohtë: kontrollojmë që zgjidhja ILS i plotëson rregullat e modelit
-    with open(RRENJA / "solutions" / "ils.json", encoding="utf-8") as f:
-        m_ils = json.load(f)["M_min"]
+    # Nisja e ngrohtë: HiGHS e ka që në fillim zgjidhjen e nisjes
     nisja = highspy.HighsSolution()
-    nisja.col_value = nisja_e_ngrohte(mundesite, vendet, kufijte, caktimet_ils, m_ils)
+    nisja.col_value = nisja_e_ngrohte(mundesite, vendet, kufijte,
+                                      caktimet_nisje, m_nisje)
     nisja.value_valid = True
     h.setSolution(nisja)
     h.run()
@@ -261,11 +279,11 @@ def zgjidh(minuta, seed):
     kol = len(mundesite)
     for k, v in enumerate(vendet):
         zgjedhur = [theta for i, theta in enumerate(v) if vlerat[kol + i] > 0.5]
-        kufijte_rinj.append(max(zgjedhur) if zgjedhur else kufijte[k] - RREZJA)
+        kufijte_rinj.append(max(zgjedhur) if zgjedhur else kufijte[k] - rrezja)
         kol += len(v)
 
     x = build_x(dritaret, caktimet)
-    return x, evaluate(x), h.getInfo().mip_gap, rendi, kufijte_rinj
+    return x, evaluate(x), h.getInfo().mip_gap, kufijte_rinj
 
 
 def ruaj(zgjidhja, rruga=RRUGA):
