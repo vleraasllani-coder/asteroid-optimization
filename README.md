@@ -20,13 +20,43 @@ https://optimize.esa.int/challenge/spoc-delivery-scheduling/About
 
 **Goal:** make **M_min** as large as possible. This is the smallest amount we find when we look at every station and every material. In other words, the poorest station, in its scarcest material, should receive as much as possible.
 
-## 2. Main result
+## 2. Problems
+
+The challenge has one problem, as listed on ESA's [Problems](https://optimize.esa.int/challenge/spoc-delivery-scheduling/Problems) page:
+
+| Problem | Objectives | Dimension | Our best M_min |
+|---|:---:|:---:|:---:|
+| Delivery Scheduling | 1 | 1044 | **9.592** |
+
+- **1 objective:** maximise M_min (ESA's code returns −M_min, because it minimises).
+- **1044 decision variables:** 24 numbers for the 12 windows (start, end) + 340 × 3 numbers for the asteroids (asteroid, station, arrival).
+
+## 3. Dependencies
+
+ESA's evaluation code, as listed on the [Dependencies](https://optimize.esa.int/challenge/spoc-delivery-scheduling/Dependencies) page, was written and tested in **Python 3.8** and depends on:
+
+- `matplotlib >= 3.4.3`
+- `numpy >= 1.12.0`
+
+Our algorithms also need (all in `requirements.txt`):
+
+| Library | Used for |
+|---|---|
+| `numpy` | arrays and computations |
+| `scipy` | LP and MILP models |
+| `highspy` | HiGHS solver for LP/MILP (joint MILP, LNS) |
+| `matplotlib` | figures and ESA's `udp.plot` |
+| `pandas` | tables in the notebooks |
+| `requests` | downloading the dataset (`main.py`) |
+| `jupyter` | running the notebooks |
+
+## 4. Main result
 
 **M_min = 9.592**, with **global SA + MILP + LNS**: global Simulated Annealing found a new order of the stations, [2, 3, 9, 4, 10, 11, 7, 6, 1, 8, 12, 5], MILP assigned the asteroids, and LNS improved the solution further.
 
 The solution is in `solutions/sa_global.json`. We checked it with our own code and with ESA's official code (`src/esa_udp.py`): both give 9.592187, and the solution satisfies all the rules.
 
-## 3. Algorithms
+## 5. Algorithms
 
 | Algorithm | Type | M_min | File |
 |---|---|---:|---|
@@ -52,7 +82,7 @@ Notes:
 - Changing the order of the stations was the decisive step. With the old order the theoretical bound was about 9.547; with the new order the LP gives 9.63.
 - The algorithms did not get the same amount of time. MILP and the hybrids started from the windows found by the earlier algorithms.
 
-## 4. Main idea
+## 6. Main idea
 
 The problem has **two levels**:
 
@@ -73,7 +103,7 @@ The problem has **two levels**:
 
 **Material C limits the result.** On average, an arrival brings 0.35 of A, 0.28 of B, but only 0.23 of C. In 3,506 of the 13,920 arrivals, material C is missing entirely. In the best solution, the scarcest material is C in 10 of the 12 stations.
 
-## 5. Figures
+## 7. Figures
 
 **Comparison of the algorithms.** M_min of the best solution of each algorithm, coloured by type.
 
@@ -87,7 +117,7 @@ The problem has **two levels**:
 
 ![Best solution](figures/15_zgjidhja_me_e_mire.png)
 
-## 6. Folder structure
+## 8. Folder structure
 
 ```
 ├── data/spoc/scheduling/candidates.txt   ESA's dataset
@@ -110,7 +140,7 @@ Every solution in `solutions/` contains the vector `x` with 1044 numbers, in the
 - the first 24 numbers are the start and end of each station's window;
 - then, for each of the 340 asteroids, comes the triple [asteroid, station, arrival].
 
-## 7. How to run
+## 9. How to run
 
 All commands are run from the **project's root folder**, because ESA's code looks for the dataset in `data/spoc/scheduling/`.
 
