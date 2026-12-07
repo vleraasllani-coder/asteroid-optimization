@@ -20,6 +20,14 @@ https://optimize.esa.int/challenge/spoc-delivery-scheduling/About
 
 **Goal:** make **M_min** as large as possible. This is the smallest amount we find when we look at every station and every material. In other words, the poorest station, in its scarcest material, should receive as much as possible.
 
+### Rules, illustrated
+
+![Rules of the problem](figures/17_rregullat.png)
+
+1. **Time windows:** the 12 windows of our best solution on the 80-day timeline. They never overlap, and between two windows there is always a gap of more than 1 day. The small lines underneath are the arrivals of the asteroids we chose.
+2. **Assignment:** an asteroid can arrive at several stations at different times. We pick at most one of these arrivals, and it must fall inside that station's window.
+3. **Goal:** the total amount of materials A, B and C that each station receives. M_min is the lowest bar (station S6, material B, 9.592); we want to raise it as high as possible. The y-axis starts at 9 so the differences are visible.
+
 ## 2. Problems
 
 The challenge has one problem, as listed on ESA's [Problems](https://optimize.esa.int/challenge/spoc-delivery-scheduling/Problems) page:
