@@ -1,150 +1,152 @@
-# Planifikimi i dërgesave të asteroideve (ESA SpOC)
+# Asteroid Delivery Scheduling (ESA SpOC)
 
-Ky projekt zgjidh problemin e ESA-s për dërgimin e asteroideve te stacionet hapësinore, me 12 algoritme. Rezultati më i mirë është **M_min = 9.592**.
+![Asteroid delivery to space stations](figures/banner.jpg)
 
-## 1. Problemi
+This project solves ESA's problem of delivering asteroids to space stations, using 12 algorithms. The best result is **M_min = 9.592**.
 
-Problemi vjen nga gara **ESA SpOC: Delivery Scheduling** (GECCO 2022):
+## 1. The problem
+
+The problem comes from the **ESA SpOC: Delivery Scheduling** competition (GECCO 2022):
 https://optimize.esa.int/challenge/spoc-delivery-scheduling/About
 
-**Të dhënat:**
-- **340 asteroide** dhe **12 stacione**, gjatë **80 ditëve**.
-- Çdo asteroid mund të mbërrijë te disa stacione, në kohë të ndryshme. Çdo mbërritje sjell tri materiale: **A, B dhe C**.
+**Data:**
+- **340 asteroids** and **12 stations**, over **80 days**.
+- Each asteroid can reach several stations, at different times. Each arrival brings three materials: **A, B and C**.
 
-**Rregullat:**
-- Çdo stacion ka **një dritare kohore**: periudhën kur pranon asteroide.
-- Dritaret nuk mbivendosen. Mes dy dritareve duhet të ketë një pushim **më të madh se 1 ditë**.
-- Një asteroid mund të dërgohet **te një stacion më së shumti**, dhe duhet të mbërrijë brenda dritares së atij stacioni.
+**Rules:**
+- Each station has **one time window**: the period in which it accepts asteroids.
+- Windows do not overlap. Between two windows there must be a gap of **more than 1 day**.
+- An asteroid can be delivered **to at most one station**, and it must arrive inside that station's window.
 
-**Qëllimi:** të bëjmë sa më të madhe **M_min**. Kjo është masa më e vogël që gjejmë kur shohim çdo stacion dhe çdo material. Pra, stacioni më i varfër, me materialin më të pakët, duhet të marrë sa më shumë.
+**Goal:** make **M_min** as large as possible. This is the smallest amount we find when we look at every station and every material. In other words, the poorest station, in its scarcest material, should receive as much as possible.
 
-## 2. Rezultati kryesor
+## 2. Main result
 
-**M_min = 9.592**, me **SA global + MILP + LNS**: Simulated Annealing global gjeti një rend të ri stacionesh, [2, 3, 9, 4, 10, 11, 7, 6, 1, 8, 12, 5], MILP caktoi asteroidet, dhe LNS e përmirësoi më tej.
+**M_min = 9.592**, with **global SA + MILP + LNS**: global Simulated Annealing found a new order of the stations, [2, 3, 9, 4, 10, 11, 7, 6, 1, 8, 12, 5], MILP assigned the asteroids, and LNS improved the solution further.
 
-Zgjidhja ndodhet te `solutions/sa_global.json`. E kontrolluam me kodin tonë dhe me kodin zyrtar të ESA-s (`src/esa_udp.py`): të dy japin 9.592187, dhe zgjidhja i plotëson të gjitha rregullat.
+The solution is in `solutions/sa_global.json`. We checked it with our own code and with ESA's official code (`src/esa_udp.py`): both give 9.592187, and the solution satisfies all the rules.
 
-## 3. Algoritmet
+## 3. Algorithms
 
-| Algoritmi | Lloji | M_min | Skedari |
+| Algorithm | Type | M_min | File |
 |---|---|---:|---|
-| Shembulli i ESA-s (`udp.example()`) | pikë krahasimi | 0.000 | `src/esa_udp.py` |
-| Random Search | heuristikë | 1.693 | `src/random_search.py` |
-| Greedy | heuristikë | 5.151 | `src/greedy.py` |
-| Simulated Annealing | metaheuristikë | 7.836 | `src/simulated_annealing.py` |
-| Hill Climbing | heuristikë | 7.912 | `src/hill_climbing.py` |
-| Genetic Algorithm | metaheuristikë | 8.140 | `src/genetic_algorithm.py` |
-| MILP | metodë e saktë | 9.227 | `src/milp.py` |
-| Hibrid SA + LP + MILP | hibrid | 9.398 | `src/hibrid.py` |
-| Hibrid i përmirësuar | hibrid | 9.464 | `src/hibrid.py --profili c` |
-| Iterated Local Search | hibrid | 9.520 | `src/ils.py` |
-| MILP i përbashkët | metodë e saktë | 9.522 | `src/milp_i_perbashket.py` |
-| LNS | hibrid | 9.524 | `src/lns.py` |
-| SA global + MILP | hibrid | 9.563 | `src/sa_global.py` |
-| **SA global + MILP + LNS** | hibrid | **9.592** | `src/sa_global.py` + `src/lns.py` |
+| ESA example (`udp.example()`) | baseline | 0.000 | `src/esa_udp.py` |
+| Random Search | heuristic | 1.693 | `src/random_search.py` |
+| Greedy | heuristic | 5.151 | `src/greedy.py` |
+| Simulated Annealing | metaheuristic | 7.836 | `src/simulated_annealing.py` |
+| Hill Climbing | heuristic | 7.912 | `src/hill_climbing.py` |
+| Genetic Algorithm | metaheuristic | 8.140 | `src/genetic_algorithm.py` |
+| MILP | exact method | 9.227 | `src/milp.py` |
+| Hybrid SA + LP + MILP | hybrid | 9.398 | `src/hibrid.py` |
+| Improved hybrid | hybrid | 9.464 | `src/hibrid.py --profili c` |
+| Iterated Local Search | hybrid | 9.520 | `src/ils.py` |
+| Joint MILP | exact method | 9.522 | `src/milp_i_perbashket.py` |
+| LNS | hybrid | 9.524 | `src/lns.py` |
+| Global SA + MILP | hybrid | 9.563 | `src/sa_global.py` |
+| **Global SA + MILP + LNS** | hybrid | **9.592** | `src/sa_global.py` + `src/lns.py` |
 
-Shënime:
-- Shembulli i ESA-s i dërgon vetëm 12 asteroide, një për çdo stacion. Disa prej tyre nuk sjellin fare materialin C, prandaj M_min = 0.
-- Hill Climbing e quajmë heuristikë, sepse ndalet te zgjidhja e parë e mirë që gjen dhe nuk kërkon më tej.
-- LNS: MILP i përbashkët përsëritet rreth zgjidhjes më të mirë, me rreze të rastit 0.5–2 ditë.
-- Ndryshimi i rendit të stacioneve ishte hapi vendimtar. Me rendin e vjetër kufiri teorik ishte rreth 9.547; me rendin e ri LP jep 9.61.
-- Algoritmet nuk patën të njëjtën kohë. MILP dhe hibridet nisën nga dritaret që kishin gjetur algoritmet e mëparshme.
+Notes:
+- ESA's example delivers only 12 asteroids, one per station. Some of them bring no material C at all, so M_min = 0.
+- We call Hill Climbing a heuristic because it stops at the first good solution it finds and does not search further.
+- LNS: the joint MILP is repeated around the best solution, with a random radius of 0.5–2 days.
+- Changing the order of the stations was the decisive step. With the old order the theoretical bound was about 9.547; with the new order the LP gives 9.63.
+- The algorithms did not get the same amount of time. MILP and the hybrids started from the windows found by the earlier algorithms.
 
-## 4. Ideja kryesore
+## 4. Main idea
 
-Problemi ka **dy nivele**:
+The problem has **two levels**:
 
-1. **Dritaret:** kur hapet dhe kur mbyllet çdo stacion.
-2. **Caktimi:** cili asteroid shkon te cili stacion, kur dritaret janë vendosur.
+1. **Windows:** when each station opens and closes.
+2. **Assignment:** which asteroid goes to which station, once the windows are fixed.
 
-**Hapi 1: metaheuristikat me Greedy ngecin rreth 8.** Simulated Annealing, Hill Climbing dhe Genetic Algorithm kërkojnë dritaret, por asteroidet i caktojnë me Greedy. Greedy është i shpejtë, por cakton keq. Prandaj këto metoda ndalen te 7.8–8.1.
+**Step 1: metaheuristics with Greedy get stuck around 8.** Simulated Annealing, Hill Climbing and the Genetic Algorithm search for the windows, but assign the asteroids with Greedy. Greedy is fast but assigns poorly. That is why these methods stop at 7.8–8.1.
 
-**Hapi 2: MILP e përmirëson shumë caktimin.** MILP është model matematik, që gjen caktimin më të mirë për dritare të dhëna. Për **të njëjtat dritare**, MILP e rrit M_min **rreth 6–54%** krahasuar me Greedy. Kjo do të thotë që Greedy i gjykon gabim dritaret. Për shembull, sipas Greedy-t, dritaret e hibridit duken mesatare (7.64), por me MILP japin 9.46.
+**Step 2: MILP greatly improves the assignment.** MILP is a mathematical model that finds the best assignment for given windows. For **the same windows**, MILP increases M_min by **about 6–54%** compared with Greedy. This means that Greedy judges the windows wrongly. For example, according to Greedy the hybrid's windows look average (7.64), but with MILP they give 9.46.
 
-**Hapi 3: dritaret i vlerësojmë me LP dhe i caktojmë asteroidet me MILP.** MILP-ja e plotë është shumë e ngadaltë për ta përdorur me mijëra dritare. Prandaj përdorim **LP**, versionin e lehtë të MILP-së, që lejon edhe "copa" asteroidesh. LP zgjat pak dhe i vlerëson dritaret pothuajse njësoj si MILP. Kështu:
-- Hibridi kërkon dritaret me Simulated Annealing dhe i vlerëson me LP.
-- ILS i lëviz kufijtë e dritareve vetëm aty ku një mbërritje hyn ose del nga dritarja, sepse vetëm atje ndryshon LP.
-- Në fund, për dritaret më të mira, MILP bën caktimin e saktë.
-- MILP i përbashkët shkon një hap më tej: nis nga zgjidhja ILS dhe, për të njëjtin rend stacionesh, zgjedh me një model të vetëm edhe kufijtë e dritareve (±0.5 ditë), edhe asteroidet.
-- LNS e përsërit MILP-në e përbashkët shumë herë: çdo herë nis nga zgjidhja më e mirë dhe i lë kufijtë të lëvizin 0.5, 1, 1.5 ose 2 ditë.
-- Të gjitha këto e mbanin pothuajse të njëjtin rend stacionesh. SA global e ndryshon lirshëm edhe rendin: ndërron stacione, i zhvendos në vende të tjera dhe lëviz kufijtë. Gjeti rendin [2, 3, 9, 4, 10, 11, 7, 6, 1, 8, 12, 5], dhe LNS mbi këtë rend dha 9.592.
+**Step 3: we evaluate windows with LP and assign asteroids with MILP.** The full MILP is too slow to use on thousands of windows. So we use **LP**, the relaxed version of MILP, which also allows "fractions" of asteroids. LP is fast and rates the windows almost the same way as MILP. Therefore:
+- The hybrid searches for windows with Simulated Annealing and evaluates them with LP.
+- ILS moves the window boundaries only where an arrival enters or leaves a window, because only there does the LP value change.
+- At the end, for the best windows, MILP makes the exact assignment.
+- The joint MILP goes one step further: it starts from the ILS solution and, for the same station order, chooses in a single model both the window boundaries (±0.5 days) and the asteroids.
+- LNS repeats the joint MILP many times: each time it starts from the best solution and lets the boundaries move by 0.5, 1, 1.5 or 2 days.
+- All of these kept almost the same station order. Global SA also changes the order freely: it swaps stations, moves them to other positions and shifts the boundaries. It found the order [2, 3, 9, 4, 10, 11, 7, 6, 1, 8, 12, 5], and LNS on this order gave 9.592.
 
-**Materiali C e kufizon rezultatin.** Mesatarisht, një mbërritje sjell 0.35 nga A, 0.28 nga B, por vetëm 0.23 nga C. Në 3506 nga 13 920 mbërritje, materiali C mungon fare. Te zgjidhja më e mirë, në 10 nga 12 stacionet, materiali më i pakët është C.
+**Material C limits the result.** On average, an arrival brings 0.35 of A, 0.28 of B, but only 0.23 of C. In 3,506 of the 13,920 arrivals, material C is missing entirely. In the best solution, the scarcest material is C in 10 of the 12 stations.
 
-## 5. Figurat
+## 5. Figures
 
-**Krahasimi i algoritmeve.** M_min e zgjidhjes më të mirë të çdo algoritmi, me ngjyrë sipas llojit.
+**Comparison of the algorithms.** M_min of the best solution of each algorithm, coloured by type.
 
-![Krahasimi](figures/13_krahasimi.png)
+![Comparison](figures/13_krahasimi.png)
 
-**Greedy kundrejt MILP.** Të njëjtat dritare, të caktuara një herë me Greedy dhe një herë me MILP. MILP fiton gjithmonë.
+**Greedy vs MILP.** The same windows, assigned once with Greedy and once with MILP. MILP always wins.
 
-![Greedy kundrejt MILP](figures/14_greedy_vs_milp.png)
+![Greedy vs MILP](figures/14_greedy_vs_milp.png)
 
-**Zgjidhja më e mirë (SA global + MILP + LNS), e vizatuar me kodin e ESA-s.** Sipër: sa material merr çdo stacion. Poshtë: dritaret e stacioneve dhe asteroidet që zgjodhëm.
+**The best solution (global SA + MILP + LNS), drawn with ESA's code.** Top: how much material each station receives. Bottom: the station windows and the asteroids we selected.
 
-![Zgjidhja më e mirë](figures/15_zgjidhja_me_e_mire.png)
+![Best solution](figures/15_zgjidhja_me_e_mire.png)
 
-## 6. Struktura e folderave
+## 6. Folder structure
 
 ```
-├── data/spoc/scheduling/candidates.txt   databaza e ESA-s
-├── src/                                  algoritmet dhe vlerësuesi
-│   ├── evaluate.py                       vlerësuesi ynë (me teste)
-│   ├── esa_udp.py                        kodi zyrtar i ESA-s, i pandryshuar
-│   ├── check_evaluate.py                 krahason vlerësuesin tonë me atë të ESA-s
-│   └── random_search.py, greedy.py, ..., ils.py   algoritmet
-├── solutions/                            zgjidhja më e mirë e çdo algoritmi (.json)
-├── figures/                              grafikët
+├── data/spoc/scheduling/candidates.txt   ESA's dataset
+├── src/                                  algorithms and evaluator
+│   ├── evaluate.py                       our evaluator (with tests)
+│   ├── esa_udp.py                        ESA's official code, unchanged
+│   ├── check_evaluate.py                 compares our evaluator with ESA's
+│   └── random_search.py, greedy.py, ..., ils.py   the algorithms
+├── solutions/                            best solution of each algorithm (.json)
+├── figures/                              plots
 ├── notebooks/
-│   ├── 00_kaggle_fillestar.ipynb             puna fillestare në Kaggle
-│   ├── 01_eda.ipynb                      analiza e databazës
-│   └── 02_krahasimi.ipynb                krahasimi i algoritmeve
-├── main.py                               shkarkon databazën dhe tregon disa numra
-└── requirements.txt                      libraritë e nevojshme
+│   ├── 00_kaggle_fillestar.ipynb         initial work on Kaggle
+│   ├── 01_eda.ipynb                      dataset analysis
+│   └── 02_krahasimi.ipynb                comparison of the algorithms
+├── main.py                               downloads the dataset and prints some numbers
+└── requirements.txt                      required libraries
 ```
 
-Çdo zgjidhje te `solutions/` ka vektorin `x` me 1044 numra, në formatin që pranon ESA:
-- 24 numrat e parë janë fillimi dhe mbarimi i dritares së çdo stacioni;
-- pastaj, për secilin nga 340 asteroidet, vjen treshja [asteroid, stacion, mbërritje].
+Every solution in `solutions/` contains the vector `x` with 1044 numbers, in the format ESA accepts:
+- the first 24 numbers are the start and end of each station's window;
+- then, for each of the 340 asteroids, comes the triple [asteroid, station, arrival].
 
-## 7. Si ekzekutohet
+## 7. How to run
 
-Të gjitha komandat ekzekutohen nga **dosja kryesore e projektit**, sepse kodi i ESA-s e kërkon databazën te `data/spoc/scheduling/`.
+All commands are run from the **project's root folder**, because ESA's code looks for the dataset in `data/spoc/scheduling/`.
 
-**Përgatitja** (Windows, PowerShell):
+**Setup** (Windows, PowerShell):
 
 ```powershell
 python -m venv venv
 .\venv\Scripts\activate
 pip install -r requirements.txt
-python main.py                # shkarkon databazën, nëse mungon
+python main.py                # downloads the dataset if it is missing
 ```
 
-**Shembuj komandash:**
+**Example commands:**
 
 ```powershell
-python src/evaluate.py        # testet e vlerësuesit
-python src/check_evaluate.py  # vlerësuesi ynë kundrejt atij të ESA-s
-python src/greedy.py          # Greedy, disa sekonda
-python src/milp.py            # MILP mbi dritaret e dhëna
-python src/ils.py --verifiko  # kontrollon zgjidhjen ILS (rreth 5 minuta)
-python src/milp_i_perbashket.py --verifiko  # kontrollon zgjidhjen e MILP-së së përbashkët
-python src/lns.py --verifiko  # kontrollon zgjidhjen LNS
-python src/sa_global.py --verifiko  # kontrollon zgjidhjen më të mirë (disa sekonda)
+python src/evaluate.py        # evaluator tests
+python src/check_evaluate.py  # our evaluator vs ESA's
+python src/greedy.py          # Greedy, a few seconds
+python src/milp.py            # MILP on the given windows
+python src/ils.py --verifiko  # checks the ILS solution (about 5 minutes)
+python src/milp_i_perbashket.py --verifiko  # checks the joint MILP solution
+python src/lns.py --verifiko  # checks the LNS solution
+python src/sa_global.py --verifiko  # checks the best solution (a few seconds)
 ```
 
-Kërkime më të gjata:
+Longer searches:
 
 ```powershell
 python src/hibrid.py --profili c --seeds 21 22 23
 python src/ils.py --minuta 60 --seed 0
 ```
 
-**Notebook-ët:**
+**Notebooks:**
 
 ```powershell
 jupyter notebook notebooks/
 ```
 
-Seksioni "Greedy kundrejt MILP" te `02_krahasimi.ipynb` zgjidh 5 MILP-e. Mund të zgjasë 15–30 minuta.
+The "Greedy vs MILP" section of `02_krahasimi.ipynb` solves 5 MILPs. It can take 15–30 minutes.
