@@ -139,7 +139,8 @@ The problem has **two levels**:
 ├── notebooks/
 │   ├── 00_kaggle_fillestar.ipynb         initial work on Kaggle
 │   ├── 01_eda.ipynb                      dataset analysis
-│   └── 02_krahasimi.ipynb                comparison of the algorithms
+│   ├── 02_krahasimi.ipynb                comparison of the algorithms
+│   └── 03_kaggle_full_project.ipynb      the whole project in one notebook (runs on Kaggle)
 ├── main.py                               downloads the dataset and prints some numbers
 └── requirements.txt                      required libraries
 ```
@@ -186,5 +187,7 @@ python src/ils.py --minuta 60 --seed 0
 ```powershell
 jupyter notebook notebooks/
 ```
+
+**Kaggle:** `notebooks/03_kaggle_full_project.ipynb` contains the whole project in one self-contained notebook. It downloads the dataset and ESA's code by itself, runs the baselines and a short global SA demo, and verifies the best solution (9.592) with ESA's code. On Kaggle: *Create → New Notebook → File → Import Notebook*, then turn on *Settings → Internet*. It runs in about 7–10 minutes.
 
 The "Greedy vs MILP" section of `02_krahasimi.ipynb` solves 5 MILPs. It can take 15–30 minutes.
