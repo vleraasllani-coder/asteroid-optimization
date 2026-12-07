@@ -1,6 +1,6 @@
 # Planifikimi i dërgesave të asteroideve (ESA SpOC)
 
-Ky projekt zgjidh problemin e ESA-s për dërgimin e asteroideve te stacionet hapësinore, me 12 algoritme. Rezultati më i mirë është **M_min = 9.584**.
+Ky projekt zgjidh problemin e ESA-s për dërgimin e asteroideve te stacionet hapësinore, me 12 algoritme. Rezultati më i mirë është **M_min = 9.592**.
 
 ## 1. Problemi
 
@@ -20,9 +20,9 @@ https://optimize.esa.int/challenge/spoc-delivery-scheduling/About
 
 ## 2. Rezultati kryesor
 
-**M_min = 9.584**, me **SA global + MILP + LNS**: Simulated Annealing global gjeti një rend të ri stacionesh, MILP caktoi asteroidet, dhe LNS e përmirësoi më tej.
+**M_min = 9.592**, me **SA global + MILP + LNS**: Simulated Annealing global gjeti një rend të ri stacionesh, [2, 3, 9, 4, 10, 11, 7, 6, 1, 8, 12, 5], MILP caktoi asteroidet, dhe LNS e përmirësoi më tej.
 
-Zgjidhja ndodhet te `solutions/sa_global.json`. E kontrolluam me kodin tonë dhe me kodin zyrtar të ESA-s (`src/esa_udp.py`): të dy japin 9.583729, dhe zgjidhja i plotëson të gjitha rregullat.
+Zgjidhja ndodhet te `solutions/sa_global.json`. E kontrolluam me kodin tonë dhe me kodin zyrtar të ESA-s (`src/esa_udp.py`): të dy japin 9.592187, dhe zgjidhja i plotëson të gjitha rregullat.
 
 ## 3. Algoritmet
 
@@ -41,7 +41,7 @@ Zgjidhja ndodhet te `solutions/sa_global.json`. E kontrolluam me kodin tonë dhe
 | MILP i përbashkët | metodë e saktë | 9.522 | `src/milp_i_perbashket.py` |
 | LNS | hibrid | 9.524 | `src/lns.py` |
 | SA global + MILP | hibrid | 9.563 | `src/sa_global.py` |
-| **SA global + MILP + LNS** | hibrid | **9.584** | `src/sa_global.py` + `src/lns.py` |
+| **SA global + MILP + LNS** | hibrid | **9.592** | `src/sa_global.py` + `src/lns.py` |
 
 Shënime:
 - Shembulli i ESA-s i dërgon vetëm 12 asteroide, një për çdo stacion. Disa prej tyre nuk sjellin fare materialin C, prandaj M_min = 0.
@@ -67,9 +67,9 @@ Problemi ka **dy nivele**:
 - Në fund, për dritaret më të mira, MILP bën caktimin e saktë.
 - MILP i përbashkët shkon një hap më tej: nis nga zgjidhja ILS dhe, për të njëjtin rend stacionesh, zgjedh me një model të vetëm edhe kufijtë e dritareve (±0.5 ditë), edhe asteroidet.
 - LNS e përsërit MILP-në e përbashkët shumë herë: çdo herë nis nga zgjidhja më e mirë dhe i lë kufijtë të lëvizin 0.5, 1, 1.5 ose 2 ditë.
-- Të gjitha këto e mbanin pothuajse të njëjtin rend stacionesh. SA global e ndryshon lirshëm edhe rendin: ndërron stacione, i zhvendos në vende të tjera dhe lëviz kufijtë. Gjeti rendin [2, 3, 9, 4, 10, 11, 6, 7, 1, 8, 12, 5], dhe LNS mbi këtë rend dha 9.584.
+- Të gjitha këto e mbanin pothuajse të njëjtin rend stacionesh. SA global e ndryshon lirshëm edhe rendin: ndërron stacione, i zhvendos në vende të tjera dhe lëviz kufijtë. Gjeti rendin [2, 3, 9, 4, 10, 11, 7, 6, 1, 8, 12, 5], dhe LNS mbi këtë rend dha 9.592.
 
-**Materiali C e kufizon rezultatin.** Mesatarisht, një mbërritje sjell 0.35 nga A, 0.28 nga B, por vetëm 0.23 nga C. Në 3506 nga 13 920 mbërritje, materiali C mungon fare. Te zgjidhja më e mirë, në 9 nga 12 stacionet, materiali më i pakët është C.
+**Materiali C e kufizon rezultatin.** Mesatarisht, një mbërritje sjell 0.35 nga A, 0.28 nga B, por vetëm 0.23 nga C. Në 3506 nga 13 920 mbërritje, materiali C mungon fare. Te zgjidhja më e mirë, në 10 nga 12 stacionet, materiali më i pakët është C.
 
 ## 5. Figurat
 

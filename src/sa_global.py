@@ -27,9 +27,10 @@ Si funksionon:
 
 Rezultati:
     SA global gjeti rendin e ri [2, 3, 9, 4, 10, 11, 6, 7, 1, 8, 12, 5], me
-    LP = 9.613. MILP-ja dha M_min = 9.5627. Pastaj LNS (src/lns.py) punoi mbi
-    këtë rend dhe e rriti në M_min = 9.583729, e vlefshme edhe te ESA. Kjo
-    zgjidhje është te solutions/sa_global.json.
+    LP = 9.613. MILP-ja dha M_min = 9.5627, dhe LNS (src/lns.py) e rriti në
+    9.583729. Një ekzekutim tjetër gjeti rendin [2, 3, 9, 4, 10, 11, 7, 6, 1,
+    8, 12, 5] (stacionet 6 dhe 7 të ndërruara); pas LNS-së, M_min = 9.592187,
+    e vlefshme edhe te ESA. Kjo zgjidhje është te solutions/sa_global.json.
 
 Pse e përdorëm:
     Sepse rendi i stacioneve ishte hapi vendimtar. Me rendin e vjetër, edhe
