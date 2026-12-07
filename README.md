@@ -1,6 +1,6 @@
-# Asteroid Delivery Scheduling (ESA SpOC)
-
 ![Asteroid delivery to space stations](figures/banner.jpg)
+
+# Asteroid Delivery Scheduling (ESA SpOC)
 
 This project solves ESA's problem of delivering asteroids to space stations, using 12 algorithms. The best result is **M_min = 9.592**.
 
