@@ -43,7 +43,7 @@ def ndertoj_dritaret(rendi, pikat, hendeku=HENDEKU):
 
     rendi[k] = stacioni (1..12) që hapet i k-ti
     pikat    = 11 pikat ku mbarojnë 11 dritaret e para
-    hendeku  = pushimi mes dy dritareve (duhet më shumë se 1 ditë)
+    hendeku  = pushimi mes dy dritareve (ESA kërkon të paktën 1 ditë)
     """
     fillimet = [0.0] + [p + hendeku for p in pikat]
     mbarimet = list(pikat) + [DITE_MAX]

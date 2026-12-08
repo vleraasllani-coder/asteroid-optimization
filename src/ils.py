@@ -42,7 +42,7 @@ from hill_climbing import ndertoj_dritaret
 from milp import MAX_MUNDESI, milp_assignment
 
 RRENJA = Path(__file__).resolve().parent.parent
-HENDEKU_ILS = 1.0001   # pushimi mes dritareve: duhet rreptësisht më shumë se 1 ditë
+HENDEKU_ILS = 1.0001   # pushimi mes dritareve: ESA kërkon të paktën 1 ditë; 0.0001 për siguri numerike
 RREZJA = 4.0           # sa ditë larg kufirit aktual provohen vendet e reja
 N_TE_MIRA = 3          # sa grupe dritaresh i jepen MILP-së në fund
 KOHA_MILP = 300        # sekonda për çdo MILP

@@ -31,6 +31,9 @@ Si ekzekutohet, nga rrënja e projektit (esa_udp.py e kërkon databazën te
 
     python src/lns.py --hapa 20 --minuta 15 --seed 0   # kërkimi (zgjat orë)
     python src/lns.py --verifiko                       # kontrollon solutions/lns.json
+
+    # nisja dhe dalja mund të zgjidhen, p.sh. për të vazhduar nga SA global:
+    python src/lns.py --nisja solutions/sa_global_milp.json --dalja solutions/lns_sa_global.json
 """
 import argparse
 import json
@@ -62,18 +65,18 @@ def m_min_i_ruajtur(rruga):
         return evaluate(json.load(f)["x"])[0]
 
 
-def lns(hapa, minuta, seed):
-    """Bën "hapa" hapa LNS. Çdo përmirësim ruhet menjëherë te lns.json."""
+def lns(hapa, minuta, seed, nisja=NISJA, dalja=RRUGA):
+    """Bën "hapa" hapa LNS. Çdo përmirësim ruhet menjëherë te skedari "dalja"."""
     rng = random.Random(seed)
 
-    # Nisja: zgjidhja më e mirë mes milp_i_perbashket.json dhe lns.json
-    burimi = NISJA
-    m_lns = m_min_i_ruajtur(RRUGA)
-    if m_lns is not None and m_lns > m_min_i_ruajtur(NISJA):
-        burimi = RRUGA
+    # Nisja: më e mira mes skedarit të nisjes dhe skedarit të daljes
+    burimi = nisja
+    m_lns = m_min_i_ruajtur(dalja)
+    if m_lns is not None and m_lns > m_min_i_ruajtur(nisja):
+        burimi = dalja
     rendi, kufijte, caktimet = lexo_nisjen(burimi)
     m = m_min_i_ruajtur(burimi)
-    print(f"Nisja nga {burimi.relative_to(RRENJA)}: M_min = {m:.6f}", flush=True)
+    print(f"Nisja nga {burimi.name}: M_min = {m:.6f}", flush=True)
 
     fillimi = time.monotonic()
     for hapi in range(1, hapa + 1):
@@ -90,11 +93,11 @@ def lns(hapa, minuta, seed):
             # Hapi tjetër nis nga zgjidhja e re: kufijtë e rinj janë qendra
             m = rez[0]
             rendi, kufijte, caktimet = nga_x(x)
-            rekordi = m_min_i_ruajtur(RRUGA)
+            rekordi = m_min_i_ruajtur(dalja)
             if rekordi is None or m > rekordi:
-                ruaj({"metoda": "lns", "seed": seed, "hapi": hapi,
+                ruaj({"metoda": "lns", "nisja": burimi.name, "seed": seed, "hapi": hapi,
                       "R": rrezja, "minuta": minuta, "M_min": m, "gap": gap,
-                      "rezultati": rez, "x": x}, RRUGA)
+                      "rezultati": rez, "x": x}, dalja)
             else:
                 print(f"Nuk u ruajt: {m:.6f} nuk e kalon {rekordi:.6f}")
         print(f"M_min = {rez[0]:.6f}, më e mira = {m:.6f}, gap = {gap:.3%}, "
@@ -108,14 +111,18 @@ def main():
     parser.add_argument("--minuta", type=float, default=15,
                         help="sa minuta ka HiGHS në çdo hap")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--nisja", type=Path, default=NISJA,
+                        help="zgjidhja nga e cila niset (si parazgjedhje milp_i_perbashket.json)")
+    parser.add_argument("--dalja", type=Path, default=RRUGA,
+                        help="ku ruhet zgjidhja më e mirë (si parazgjedhje lns.json)")
     parser.add_argument("--verifiko", action="store_true",
-                        help="pa kërkim: kontrollo solutions/lns.json")
+                        help="pa kërkim: kontrollo skedarin e daljes")
     args = parser.parse_args()
 
     load_data()
     if args.verifiko:
-        return verifiko(RRUGA)
-    m = lns(args.hapa, args.minuta, args.seed)
+        return verifiko(args.dalja.resolve())
+    m = lns(args.hapa, args.minuta, args.seed, args.nisja.resolve(), args.dalja.resolve())
     print(f"\nLNS mbaroi: M_min = {m:.6f}")
 
 

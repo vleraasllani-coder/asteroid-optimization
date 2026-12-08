@@ -15,7 +15,7 @@ https://optimize.esa.int/challenge/spoc-delivery-scheduling/About
 
 **Rules:**
 - Each station has **one time window**: the period in which it accepts asteroids.
-- Windows do not overlap. Between two windows there must be a gap of **more than 1 day**.
+- Windows do not overlap. Between two windows there must be a gap of **at least 1 day**.
 - An asteroid can be delivered **to at most one station**, and it must arrive inside that station's window.
 
 **Goal:** make **M_min** as large as possible. This is the smallest amount we find when we look at every station and every material. In other words, the poorest station, in its scarcest material, should receive as much as possible.
@@ -24,7 +24,7 @@ https://optimize.esa.int/challenge/spoc-delivery-scheduling/About
 
 ![Rules of the problem](figures/17_rregullat.png)
 
-1. **Time windows:** the 12 windows of our best solution on the 80-day timeline. They never overlap, and between two windows there is always a gap of more than 1 day. The small lines underneath are the arrivals of the asteroids we chose.
+1. **Time windows:** the 12 windows of our best solution on the 80-day timeline. They never overlap, and between two windows there is always a gap of at least 1 day (in our solution the smallest gap is 1.011 days). The small lines underneath are the arrivals of the asteroids we chose.
 2. **Assignment:** an asteroid can arrive at several stations at different times. We pick at most one of these arrivals, and it must fall inside that station's window.
 3. **Goal:** the total amount of materials A, B and C that each station receives. M_min is the lowest bar (station S6, material B, 9.592); we want to raise it as high as possible. The y-axis starts at 9 so the differences are visible.
 
@@ -52,7 +52,8 @@ Our algorithms also need (all in `requirements.txt`):
 |---|---|
 | `numpy` | arrays and computations |
 | `scipy` | LP and MILP models |
-| `highspy` | HiGHS solver for LP/MILP (joint MILP, LNS) |
+| `highspy` | HiGHS solver for LP/MILP (joint MILP, LNS, LNS with blocks) |
+| `pytest` | automatic tests (`tests/`) |
 | `matplotlib` | figures and ESA's `udp.plot` |
 | `pandas` | tables in the notebooks |
 | `requests` | downloading the dataset (`main.py`) |
@@ -80,13 +81,15 @@ The solution is in `solutions/sa_global.json`. We checked it with our own code a
 | Iterated Local Search | hybrid | 9.520 | `src/ils.py` |
 | Joint MILP | exact method | 9.522 | `src/milp_i_perbashket.py` |
 | LNS | hybrid | 9.524 | `src/lns.py` |
-| Global SA + MILP | hybrid | 9.563 | `src/sa_global.py` |
-| **Global SA + MILP + LNS** | hybrid | **9.592** | `src/sa_global.py` + `src/lns.py` |
+| Global SA + MILP | hybrid | 9.575 | `src/sa_global.py` → `solutions/sa_global_milp.json` |
+| **Global SA + MILP + LNS** | hybrid | **9.592** | `src/sa_global.py` + `src/lns.py` → `solutions/sa_global.json` |
 
 Notes:
 - ESA's example delivers only 12 asteroids, one per station. Some of them bring no material C at all, so M_min = 0.
 - We call Hill Climbing a heuristic because it stops at the first good solution it finds and does not search further.
 - LNS: the joint MILP is repeated around the best solution, with a random radius of 0.5–2 days.
+- A first global SA run found the order [2, 3, 9, 4, 10, 11, 6, 7, 1, 8, 12, 5] (MILP 9.563, with LNS 9.584). A second run swapped stations 6 and 7 and gave the final result.
+- `src/lns_blloqe.py` (LNS that rebuilds blocks of up to 10 stations with an exact MILP) found no further improvement of the final solution, and a MILP over all 12 stations proves that, for this station order, M_min cannot exceed 9.600.
 - Changing the order of the stations was the decisive step. With the old order the theoretical bound was about 9.547; with the new order the LP gives 9.63.
 - The algorithms did not get the same amount of time. MILP and the hybrids started from the windows found by the earlier algorithms.
 
@@ -132,9 +135,12 @@ The problem has **two levels**:
 ├── src/                                  algorithms and evaluator
 │   ├── evaluate.py                       our evaluator (with tests)
 │   ├── esa_udp.py                        ESA's official code, unchanged
-│   ├── check_evaluate.py                 compares our evaluator with ESA's
-│   └── random_search.py, greedy.py, ..., ils.py   the algorithms
+│   ├── check_evaluate.py                 compares our evaluator with ESA's on all saved solutions
+│   └── random_search.py, greedy.py, ..., lns_blloqe.py   the algorithms
+├── tests/                                automatic tests (pytest)
 ├── solutions/                            best solution of each algorithm (.json)
+│   ├── sa_global_milp.json               intermediate step: global SA + MILP (9.575)
+│   └── sa_global.json                    final solution (9.592)
 ├── figures/                              plots
 ├── notebooks/
 │   ├── 00_kaggle_fillestar.ipynb         initial work on Kaggle
@@ -142,7 +148,8 @@ The problem has **two levels**:
 │   ├── 02_krahasimi.ipynb                comparison of the algorithms
 │   └── 03_kaggle_full_project.ipynb      the whole project in one notebook (runs on Kaggle)
 ├── main.py                               downloads the dataset and prints some numbers
-└── requirements.txt                      required libraries
+├── requirements.txt                      required libraries (minimum versions)
+└── LICENSE                               MIT licence
 ```
 
 Every solution in `solutions/` contains the vector `x` with 1044 numbers, in the format ESA accepts:
@@ -165,8 +172,9 @@ python main.py                # downloads the dataset if it is missing
 **Example commands:**
 
 ```powershell
+python -m pytest tests        # all automatic tests (evaluator + every saved solution vs ESA)
 python src/evaluate.py        # evaluator tests
-python src/check_evaluate.py  # our evaluator vs ESA's
+python src/check_evaluate.py  # our evaluator vs ESA's, on 200 random and all saved solutions
 python src/greedy.py          # Greedy, a few seconds
 python src/milp.py            # MILP on the given windows
 python src/ils.py --verifiko  # checks the ILS solution (about 5 minutes)
@@ -174,6 +182,21 @@ python src/milp_i_perbashket.py --verifiko  # checks the joint MILP solution
 python src/lns.py --verifiko  # checks the LNS solution
 python src/sa_global.py --verifiko  # checks the best solution (a few seconds)
 ```
+
+**Reproducing the best result (9.592):**
+
+```powershell
+# 1. Global SA (hours). The order and cuts it found are already saved in solutions/sa_global_milp.json
+python src/sa_global.py --minuta 60 --seed 0
+# 1b. Or skip SA: MILP on the saved order and cuts (5 minutes) -> about 9.57
+python src/sa_global.py --vetem-milp
+# 2. LNS from that solution -> 9.592 (each step up to 10 minutes; it can take hours)
+python src/lns.py --nisja solutions/sa_global_milp.json --dalja solutions/sa_global.json --minuta 10 --hapa 30
+# 3. Check the final solution with ESA's code
+python src/sa_global.py --verifiko
+```
+
+The MILP and LNS steps have time limits, so the exact numbers of a new run can differ slightly from ours.
 
 Longer searches:
 

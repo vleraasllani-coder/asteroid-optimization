@@ -10,7 +10,7 @@ Si funksionon:
        dhe sa material sjell.
     2. Kontrollon që çdo asteroid shfaqet saktësisht një herë.
     3. Kontrollon që dritaret e stacioneve nuk prekin njëra-tjetrën dhe
-       që mes tyre ka më shumë se 1 ditë pushim.
+       që mes tyre ka të paktën 1 ditë pushim (si te ESA).
     4. Kontrollon që çdo asteroid mbërrin kur stacioni i tij është i hapur.
     5. Mbledh materialet për çdo stacion dhe gjen më të voglin: ky është M_min.
 
@@ -116,9 +116,13 @@ def evaluate(x):
 
 
 def is_valid(rezultati):
-    """E vlefshme kur eq1=0, eq2=0, ineq1<0, ineq2=0."""
+    """E vlefshme kur eq1=0, eq2=0, ineq1<=0, ineq2=0.
+
+    ineq1 <= 0 do të thotë hendek të paktën 1 ditë, njësoj si rregulli i ESA-s
+    ("satisfied when zero or smaller").
+    """
     _, eq1, eq2, ineq1, ineq2 = rezultati
-    return eq1 == 0 and eq2 == 0 and ineq1 < 0 and ineq2 == 0
+    return eq1 == 0 and eq2 == 0 and ineq1 <= 0 and ineq2 == 0
 
 
 def build_x(dritaret, caktimet):
@@ -166,11 +170,16 @@ def _test():
     x[N_KOHE + 3] = 1
     provo("5. Asteroid i përsëritur", x, [0, 2, 0, -0.5, 0], False)
 
-    # Hendek saktësisht 1 ditë: duhet MË SHUMË se 1, prandaj s'lejohet
+    # Hendek saktësisht 1 ditë: ESA kërkon të paktën 1 ditë, prandaj lejohet
     ngjitur = [list(d) for d in dritaret]
     ngjitur[1][0] = 6.0
     provo("6. Hendek saktësisht 1 ditë", build_x(ngjitur, {}),
-          [0, 0, 0, 0, 0], False)
+          [0, 0, 0, 0, 0], True)
+
+    # Hendek 0.5 ditë: më pak se 1, prandaj s'lejohet
+    ngjitur[1][0] = 5.5
+    provo("6b. Hendek 0.5 ditë", build_x(ngjitur, {}),
+          [0, 0, 0, 0.5, 0], False)
 
     # Kontroll i masave: çdo asteroid merr mundësinë e parë brenda një dritareje
     caktimet = {}

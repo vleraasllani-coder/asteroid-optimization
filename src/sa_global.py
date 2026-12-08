@@ -24,13 +24,22 @@ Si funksionon:
        0.03 në 0.0005 gjatë kohës së dhënë.
     6. Në fund, për dritaret më të mira, MILP bën caktimin e saktë. Pastaj çdo
        dritare ngushtohet nga mbërritja e parë deri te e fundit.
+    7. Rezultati ruhet te solutions/sa_global_milp.json (bashkë me rendin dhe
+       kufijtë që gjeti SA). Ky është hapi i ndërmjetëm; hapi i fundit është
+       LNS (src/lns.py), që e ruan zgjidhjen përfundimtare te sa_global.json.
 
 Rezultati:
-    SA global gjeti rendin e ri [2, 3, 9, 4, 10, 11, 6, 7, 1, 8, 12, 5], me
-    LP = 9.613. MILP-ja dha M_min = 9.5627, dhe LNS (src/lns.py) e rriti në
-    9.583729. Një ekzekutim tjetër gjeti rendin [2, 3, 9, 4, 10, 11, 7, 6, 1,
-    8, 12, 5] (stacionet 6 dhe 7 të ndërruara); pas LNS-së, M_min = 9.592187,
-    e vlefshme edhe te ESA. Kjo zgjidhje është te solutions/sa_global.json.
+    Ekzekutimi i parë gjeti rendin [2, 3, 9, 4, 10, 11, 6, 7, 1, 8, 12, 5]
+    (LP = 9.613, MILP = 9.5627; me LNS 9.584). Një ekzekutim tjetër gjeti
+    rendin [2, 3, 9, 4, 10, 11, 7, 6, 1, 8, 12, 5] me LP = 9.6328. MILP-ja mbi
+    këto dritare dha M_min = 9.575032 (solutions/sa_global_milp.json), dhe
+    LNS (src/lns.py) e rriti në 9.592188, e vlefshme edhe te ESA
+    (solutions/sa_global.json).
+
+    Rruga e plotë:
+        python src/sa_global.py --vetem-milp     # rendi + kufijtë e ruajtur -> MILP
+        python src/lns.py --nisja solutions/sa_global_milp.json --dalja solutions/sa_global.json
+        python src/sa_global.py --verifiko       # kontroll me ESA-n
 
 Pse e përdorëm:
     Sepse rendi i stacioneve ishte hapi vendimtar. Me rendin e vjetër, edhe
@@ -41,6 +50,7 @@ Si ekzekutohet, nga rrënja e projektit (esa_udp.py e kërkon databazën te
 ./data/spoc/scheduling/candidates.txt):
 
     python src/sa_global.py --minuta 60 --seed 0   # kërkimi (plus deri 5 min MILP)
+    python src/sa_global.py --vetem-milp           # pa SA: MILP mbi rendin dhe kufijtë e ruajtur
     python src/sa_global.py --verifiko             # kontrollon solutions/sa_global.json
 """
 import argparse
@@ -58,7 +68,8 @@ from ils import (HENDEKU_ILS, kontrollo, mberritjet_sipas_stacionit,
 from milp_i_perbashket import ruaj, verifiko
 
 RRENJA = Path(__file__).resolve().parent.parent
-RRUGA = RRENJA / "solutions" / "sa_global.json"
+RRUGA = RRENJA / "solutions" / "sa_global.json"            # zgjidhja përfundimtare (pas LNS)
+RRUGA_MILP = RRENJA / "solutions" / "sa_global_milp.json"  # SA global + MILP (hapi i ndërmjetëm)
 T0, T1 = 0.03, 0.0005    # temperatura në fillim dhe në fund
 AFERSIA_MIN = 1.0        # dy kufij fqinjë s'mund të jenë më afër se kaq ditë
 RREZJA_AFER = 1.5        # lëvizjet "afër" e kufirit: brenda ±1.5 ditë
@@ -186,13 +197,21 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--verifiko", action="store_true",
                         help="pa kërkim: kontrollo solutions/sa_global.json")
+    parser.add_argument("--vetem-milp", action="store_true",
+                        help="pa SA: merr rendin dhe kufijtë nga sa_global_milp.json dhe bën vetëm MILP-në")
     args = parser.parse_args()
 
     load_data()
     if args.verifiko:
         return verifiko(RRUGA)
 
-    lp, rendi, pikat = sa_global(args.minuta, args.seed)
+    if args.vetem_milp:
+        with open(RRUGA_MILP, encoding="utf-8") as f:
+            ruajtur = json.load(f)
+        lp, rendi, pikat = ruajtur["kufiri_lp"], ruajtur["rendi"], ruajtur["pikat"]
+        print(f"Rendi dhe kufijtë nga {RRUGA_MILP.name}: LP = {lp:.4f}, rendi = {rendi}")
+    else:
+        lp, rendi, pikat = sa_global(args.minuta, args.seed)
     print(f"\nMë e mira: LP = {lp:.4f}, rendi = {rendi}", flush=True)
     dritaret = ndertoj_dritaret(rendi, pikat, HENDEKU_ILS)
     rezultati = zgjidh_me_milp(dritaret)
@@ -212,17 +231,19 @@ def main():
 
     # Ruhet vetëm nëse kalon kontrollin dhe e kalon zgjidhjen e ruajtur
     rekordi = None
-    if RRUGA.exists():
-        with open(RRUGA, encoding="utf-8") as f:
+    if RRUGA_MILP.exists() and not args.vetem_milp:
+        with open(RRUGA_MILP, encoding="utf-8") as f:
             rekordi = evaluate(json.load(f)["x"])[0]
     if not kontrollo(x, rez):
         print("Nuk u ruajt: kontrolli dështoi")
     elif rekordi is not None and rez[0] <= rekordi:
         print(f"Nuk u ruajt: {rez[0]:.6f} nuk e kalon {rekordi:.6f}")
     else:
-        ruaj({"metoda": "sa_global", "seed": args.seed, "minuta": args.minuta,
+        ruaj({"metoda": "SA global + MILP", "seed": args.seed, "minuta": args.minuta,
               "kufiri_lp": lp, "M_min": rez[0], "gap": gap, "rezultati": rez,
-              "rendi": rendi, "pikat": pikat, "x": x}, RRUGA)
+              "rendi": rendi, "pikat": pikat, "x": x}, RRUGA_MILP)
+        print("Hapi tjetër: python src/lns.py --nisja solutions/sa_global_milp.json "
+              "--dalja solutions/sa_global.json")
 
 
 if __name__ == "__main__":

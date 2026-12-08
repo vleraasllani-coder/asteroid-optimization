@@ -1,7 +1,10 @@
-numpy
-scipy
-highspy
-matplotlib
-requests
+# Versionet minimale. Projekti u testua me Python 3.13 dhe:
+# numpy 2.5.3, scipy 1.18.1, highspy 1.16.0, matplotlib 3.11.2, pandas 3.0.5, requests 2.34.2, pytest 9.1.1
+numpy>=1.23
+scipy>=1.9          # scipy.optimize.milp
+highspy>=1.7        # zgjidhësi HiGHS për MILP-në e përbashkët, LNS dhe LNS me blloqe
+matplotlib>=3.4.3   # kërkesa e kodit të ESA-s
+requests>=2.28
 jupyter
-pandas
+pandas>=1.5
+pytest>=7
