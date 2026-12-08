@@ -147,7 +147,6 @@ The problem has **two levels**:
 ├── figures/                              plots
 ├── docs/DAA-raporti.docx                 project report (Word, in Albanian)
 ├── notebooks/
-│   ├── 00_kaggle_fillestar.ipynb         initial work on Kaggle
 │   ├── 01_eda.ipynb                      dataset analysis
 │   ├── 02_krahasimi.ipynb                comparison of the algorithms
 │   └── 03_kaggle_full_project.ipynb      the whole project in one notebook (runs on Kaggle)
