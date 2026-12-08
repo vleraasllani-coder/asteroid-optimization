@@ -4,6 +4,8 @@
 
 This project solves ESA's problem of delivering asteroids to space stations, using 12 algorithms. The best result is **M_min = 9.592**.
 
+**Project report** (in Albanian, Word): [`docs/DAA-raporti.docx`](docs/DAA-raporti.docx)
+
 ## 1. The problem
 
 The problem comes from the **ESA SpOC: Delivery Scheduling** competition (GECCO 2022):
@@ -143,6 +145,7 @@ The problem has **two levels**:
 │   ├── sa_global_milp.json               intermediate step: global SA + MILP (9.575)
 │   └── sa_global.json                    final solution (9.592)
 ├── figures/                              plots
+├── docs/DAA-raporti.docx                 project report (Word, in Albanian)
 ├── notebooks/
 │   ├── 00_kaggle_fillestar.ipynb         initial work on Kaggle
 │   ├── 01_eda.ipynb                      dataset analysis
