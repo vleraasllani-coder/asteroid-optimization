@@ -35,7 +35,8 @@ Rezultati:
     këto dritare dha M_min = 9.575032 (solutions/sa_global_milp.json), dhe
     LNS e rriti në 9.592188, e vlefshme edhe te ESA (solutions/sa_global.json).
     Në një ekzekutim provë të rrugës më poshtë, src/lns.py arriti 9.591 për 20
-    minuta: LNS përdor rastësi dhe kufij kohe, prandaj rezultati ndryshon pak.
+    minuta dhe 9.592188 pas rreth 2 orësh. LNS përdor rastësi dhe kufij kohe,
+    prandaj koha deri te rezultati ndryshon nga njëri ekzekutim te tjetri.
 
     Rruga e plotë:
         python src/sa_global.py --vetem-milp     # rendi + kufijtë e ruajtur -> MILP
