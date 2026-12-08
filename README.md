@@ -85,6 +85,7 @@ The solution is in `solutions/sa_global.json`. We checked it with our own code a
 | **Global SA + MILP + LNS** | hybrid | **9.592** | `src/sa_global.py` + `src/lns.py` → `solutions/sa_global.json` |
 
 Notes:
+- **Why 12 algorithms but 13 results:** the 12 algorithms are the 12 programs in `src/` (Random Search, Greedy, Simulated Annealing, Hill Climbing, Genetic Algorithm, MILP, Hybrid, ILS, Joint MILP, LNS, Global SA, LNS with blocks). The table has 13 results because the improved hybrid is another profile of the same hybrid program (`--profili c`), and the last two rows are global SA before and after LNS. ESA's example is not our algorithm, only a baseline. LNS with blocks (`src/lns_blloqe.py`) has no row of its own, because it found no further improvement (see below).
 - ESA's example delivers only 12 asteroids, one per station. Some of them bring no material C at all, so M_min = 0.
 - We call Hill Climbing a heuristic because it stops at the first good solution it finds and does not search further.
 - LNS: the joint MILP is repeated around the best solution, with a random radius of 0.5–2 days.

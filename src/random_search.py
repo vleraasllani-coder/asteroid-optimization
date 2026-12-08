@@ -33,7 +33,7 @@ from evaluate import (DITE_MAX, N_STACIONE, build_x, evaluate, is_valid,
                       load_data)
 
 RRENJA = Path(__file__).resolve().parent.parent
-HENDEKU = 1.001  # rregulli kërkon hendek rreptësisht më të madh se 1 ditë
+HENDEKU = 1.001  # ESA kërkon hendek të paktën 1 ditë; 0.001 për siguri numerike
 
 
 def random_windows(rng):
