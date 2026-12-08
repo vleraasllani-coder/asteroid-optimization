@@ -40,6 +40,9 @@ Pse e përdorëm:
 Si ekzekutohet, nga rrënja e projektit:
 
     python src/lns_blloqe.py --nisja solutions/sa_global.json --dalja solutions/sa_global.json --minuta 30
+
+    # një bllok i vetëm dhe kufiri i sipërm (p.sh. të gjithë 12 stacionet, 2 orë):
+    python src/lns_blloqe.py --nisja solutions/sa_global.json --blloku 0 11 --sekonda 7200 --shperblimi 0
 """
 import argparse
 import json
@@ -102,8 +105,12 @@ def minimumet(zgjedhurat):
     return M[1:].min(axis=1)
 
 
-def rindertoj(rendi, zgjedhurat, k0, k1, sekonda, seed):
-    """MILP që rindërton stacionet në pozitat k0..k1 të rendit. Kthen zgjedhurat e reja."""
+def rindertoj(rendi, zgjedhurat, k0, k1, sekonda, seed, shperblimi=SHPERBLIMI, info=None):
+    """MILP që rindërton stacionet në pozitat k0..k1 të rendit. Kthen zgjedhurat e reja.
+
+    Nëse jepet fjalori info, aty shkruhen statusi i HiGHS-it dhe kufiri i sipërm
+    që provon zgjidhësi për objektivin (me shperblimi=0, ky është kufiri për M_min).
+    """
     blloku = rendi[k0:k1 + 1]
     pozita = {s: k for k, s in enumerate(rendi)}
     mbajme = np.array([i for i in zgjedhurat if D["st"][i] not in blloku], dtype=int)
@@ -144,7 +151,7 @@ def rindertoj(rendi, zgjedhurat, k0, k1, sekonda, seed):
     inf = highspy.kHighsInf
     # Variablat: x (binare), z (binare), T = minimumi i bllokut, y_s = minimumi i stacionit s
     lb = np.zeros(nv); ub = np.ones(nv); ub[T] = inf; ub[T + 1:] = TAVANI
-    kosto = np.zeros(nv); kosto[T] = -1.0; kosto[T + 1:] = -SHPERBLIMI
+    kosto = np.zeros(nv); kosto[T] = -1.0; kosto[T + 1:] = -shperblimi
     h.addVars(nv, lb, ub)
     h.changeColsCost(nv, np.arange(nv, dtype=np.int32), kosto)
     h.changeColsIntegrality(T, np.arange(T, dtype=np.int32),
@@ -184,6 +191,10 @@ def rindertoj(rendi, zgjedhurat, k0, k1, sekonda, seed):
     hs = highspy.HighsSolution(); hs.col_value = list(nisja); h.setSolution(hs)
 
     h.run()
+    if info is not None:
+        info["statusi"] = h.modelStatusToString(h.getModelStatus())
+        info["kufiri"] = -h.getInfo().mip_dual_bound
+        info["objektivi"] = -h.getInfo().objective_function_value
     vlerat = np.array(h.getSolution().col_value)
     if len(vlerat) < nv:
         return None
@@ -242,6 +253,32 @@ def ruaj(x, rez, rendi, nisja, seed, dalja):
     print(f"U ruajt te {Path(dalja).name}", flush=True)
 
 
+def nje_bllok(nisja, dalja, k0, k1, sekonda, seed, shperblimi):
+    """Një rindërtim i vetëm i pozitave k0..k1, me kohë të gjatë, dhe kufiri i sipërm.
+
+    Me --blloku 0 11 dhe --shperblimi 0, modeli përmban të gjithë problemin për rendin
+    e dhënë të stacioneve: të gjithë kufijtë e dritareve janë të lirë dhe të gjithë
+    asteroidet mund të ricaktohen. Kufiri që provon HiGHS është atëherë kufi i sipërm
+    për M_min të çdo zgjidhjeje me këtë rend stacionesh.
+    """
+    with open(nisja, encoding="utf-8") as f:
+        x = json.load(f)["x"]
+    rendi = [s for _, s in sorted(zip(x[0:2 * N_STACIONE:2], range(1, N_STACIONE + 1)))]
+    zgjedhurat = nga_x(x)
+    print(f"Nisja nga {Path(nisja).name}: M_min = {evaluate(x)[0]:.6f}, rendi = {rendi}")
+    print(f"Blloku {k0}-{k1} ({k1 - k0 + 1} stacione), {sekonda:.0f} s, shpërblimi = {shperblimi}", flush=True)
+    info = {}
+    e_re = rindertoj(rendi, zgjedhurat, k0, k1, sekonda, seed, shperblimi, info)
+    print(f"HiGHS: {info['statusi']}, objektivi = {info['objektivi']:.6f}, kufiri i sipërm = {info['kufiri']:.6f}")
+    if e_re is None:
+        return
+    x_ri = ne_x(e_re)
+    rez = evaluate(x_ri)
+    print(f"M_min i zgjidhjes së gjetur = {rez[0]:.6f}, e vlefshme: {is_valid(rez)}")
+    if is_valid(rez) and rez[0] > evaluate(x)[0] + 1e-9 and kontrollo(x_ri, rez):
+        ruaj(x_ri, rez, rendi, nisja, seed, dalja)
+
+
 def main():
     global D
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -250,8 +287,15 @@ def main():
     parser.add_argument("--minuta", type=float, default=90, help="sa minuta zgjat kërkimi")
     parser.add_argument("--sekonda", type=float, default=30, help="sekonda për çdo MILP")
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--blloku", type=int, nargs=2, metavar=("K0", "K1"),
+                        help="pa kërkim: rindërto vetëm pozitat K0..K1 të rendit (0..11) dhe "
+                             "printo kufirin e sipërm; p.sh. --blloku 0 11 për të gjithë stacionet")
+    parser.add_argument("--shperblimi", type=float, default=SHPERBLIMI,
+                        help="pesha e minimumeve të stacioneve; 0 = kufiri i printuar vlen për M_min")
     args = parser.parse_args()
     D = tabela_e_mundesive()
+    if args.blloku:
+        return nje_bllok(args.nisja, args.dalja, *args.blloku, args.sekonda, args.seed, args.shperblimi)
     m = lns_blloqe(args.nisja, args.dalja, args.minuta, args.sekonda, args.seed)
     print(f"\nLNS me blloqe mbaroi: M_min = {m:.6f}")
 
