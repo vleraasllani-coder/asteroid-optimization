@@ -149,7 +149,8 @@ The problem has **two levels**:
 ├── notebooks/
 │   ├── 01_eda.ipynb                      dataset analysis
 │   ├── 02_krahasimi.ipynb                comparison of the algorithms
-│   └── 03_kaggle_full_project.ipynb      the whole project in one notebook (runs on Kaggle)
+│   ├── 03_kaggle_full_project.ipynb      the whole project in one notebook (runs on Kaggle)
+│   └── 04_algoritmet.ipynb               runs all 12 algorithms step by step with the project code (about 30 min)
 ├── main.py                               downloads the dataset and prints some numbers
 ├── requirements.txt                      required libraries (minimum versions)
 ├── requirements-lock.txt                 exact tested versions
