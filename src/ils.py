@@ -230,7 +230,7 @@ def ruaj(zgjidhja):
 
 
 def verifiko():
-    """Pa kërkim: MILP mbi DRITARET_ILS, kontroll me ESA dhe ruajtje."""
+    """Pa kërkim: MILP mbi DRITARET_ILS dhe kontroll me ESA-n; skedari s'ndryshon."""
     dritaret = [DRITARET_ILS[s] for s in range(1, N_STACIONE + 1)]
     print(f"LP = {milp_assignment(dritaret, relaksim=True)[0]:.6f}", flush=True)
     print(f"MILP, deri në {KOHA_MILP} s...", flush=True)
@@ -240,11 +240,14 @@ def verifiko():
         return
     x, rez, gap = rezultati
     print(f"M_min = {rez[0]:.6f}   gap = {gap:.3%}")
-    if kontrollo(x, rez):
-        ruaj({"metoda": "ils", "burimi": "DRITARET_ILS", "M_min": rez[0],
-              "gap": gap, "rezultati": rez, "x": x})
-    else:
-        print("Nuk u ruajt: kontrolli dështoi")
+    # Verifikimi s'e ndryshon skedarin: MILP-ja ka kufi kohe, prandaj një
+    # ekzekutim i ri mund të japë rezultat pak më ndryshe nga ai i ruajturi
+    with open(RRENJA / "solutions" / "ils.json", encoding="utf-8") as f:
+        x_ruajtur = json.load(f)["x"]
+    print(f"\nZgjidhja e ruajtur te solutions/ils.json:")
+    kontrollo(x_ruajtur, evaluate(x_ruajtur))
+    print(f"MILP i ri: {rez[0]:.6f}, kontrolli: {'Po' if kontrollo(x, rez) else 'Jo'} "
+          "(nuk ruhet; për kërkim të ri përdor --minuta)")
 
 
 def main():
@@ -253,7 +256,7 @@ def main():
                         help="sa minuta zgjat kërkimi (pa MILP-në e fundit)")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--verifiko", action="store_true",
-                        help="pa kërkim: kontrollo dhe ruaj DRITARET_ILS")
+                        help="pa kërkim: MILP mbi DRITARET_ILS dhe kontroll me ESA-n")
     args = parser.parse_args()
 
     load_data()
