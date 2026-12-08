@@ -33,8 +33,9 @@ Rezultati:
     (LP = 9.613, MILP = 9.5627; me LNS 9.584). Një ekzekutim tjetër gjeti
     rendin [2, 3, 9, 4, 10, 11, 7, 6, 1, 8, 12, 5] me LP = 9.6328. MILP-ja mbi
     këto dritare dha M_min = 9.575032 (solutions/sa_global_milp.json), dhe
-    LNS (src/lns.py) e rriti në 9.592188, e vlefshme edhe te ESA
-    (solutions/sa_global.json).
+    LNS e rriti në 9.592188, e vlefshme edhe te ESA (solutions/sa_global.json).
+    Në një ekzekutim provë të rrugës më poshtë, src/lns.py arriti 9.591 për 20
+    minuta: LNS përdor rastësi dhe kufij kohe, prandaj rezultati ndryshon pak.
 
     Rruga e plotë:
         python src/sa_global.py --vetem-milp     # rendi + kufijtë e ruajtur -> MILP

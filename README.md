@@ -190,13 +190,13 @@ python src/sa_global.py --verifiko  # checks the best solution (a few seconds)
 python src/sa_global.py --minuta 60 --seed 0
 # 1b. Or skip SA: MILP on the saved order and cuts (5 minutes) -> about 9.57
 python src/sa_global.py --vetem-milp
-# 2. LNS from that solution -> 9.592 (each step up to 10 minutes; it can take hours)
+# 2. LNS from that solution -> about 9.59 (each step up to 10 minutes)
 python src/lns.py --nisja solutions/sa_global_milp.json --dalja solutions/sa_global.json --minuta 10 --hapa 30
 # 3. Check the final solution with ESA's code
 python src/sa_global.py --verifiko
 ```
 
-The MILP and LNS steps have time limits, so the exact numbers of a new run can differ slightly from ours.
+The MILP and LNS steps have time limits and use randomness, so a new run can end slightly differently. In a test run of the commands above, step 1b gave 9.565–9.575 and `lns.py` raised it to 9.591 within 20 minutes; our saved run reached 9.592. The best solution found is always kept in `solutions/sa_global.json`.
 
 Longer searches:
 
