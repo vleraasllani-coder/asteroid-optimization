@@ -6,20 +6,26 @@
     të madhe" përreth zgjidhjes aktuale.
 
 Si funksionon:
-    1. Nis nga zgjidhja më e mirë e ruajtur: solutions/milp_i_perbashket.json,
-       ose solutions/lns.json nëse ky është më i mirë.
+    1. Nis nga skedari i nisjes (--nisja) ose nga skedari i daljes (--dalja),
+       cilido ka M_min më të madh. Parazgjedhja: milp_i_perbashket.json dhe
+       lns.json. Për rrugën përfundimtare, nisja është sa_global_milp.json
+       (SA global + MILP) dhe dalja sa_global.json.
     2. Në çdo hap zgjedh rastësisht një rreze R nga 0.5, 1, 1.5 ose 2 ditë.
     3. Kufijtë aktualë (mesi i pushimit mes dy dritareve fqinje) janë qendra.
        Çdo kufi mund të lëvizë deri në R ditë. Rendi i stacioneve nuk ndryshon.
     4. MILP i përbashkët zgjidh modelin. Nis nga caktimi aktual (nisje e
        ngrohtë), prandaj nuk del kurrë më keq.
     5. Nëse zgjidhja e re është e vlefshme edhe te ESA dhe ka M_min më të
-       madh, ruhet te solutions/lns.json dhe hapi tjetër nis prej saj.
+       madh, ruhet te skedari i daljes dhe hapi tjetër nis prej saj.
 
 Rezultati:
-    M_min = 9.524454, e vlefshme edhe te ESA. Zgjidhja është te
-    solutions/lns.json. Është më e mira jonë, pak mbi MILP-në e përbashkët
-    (9.522).
+    1. Nga MILP-ja e përbashkët (9.522), me rendin e vjetër të stacioneve:
+       M_min = 9.524454 (solutions/lns.json).
+    2. Nga SA global + MILP (9.575032, solutions/sa_global_milp.json), me rendin
+       [2, 3, 9, 4, 10, 11, 7, 6, 1, 8, 12, 5]: M_min = 9.591006 pas 20 minutash
+       (--seed 1) dhe 9.592188 pas rreth 2 orësh gjithsej (vazhduar me --seed 2).
+       E vlefshme edhe te ESA; kjo është zgjidhja përfundimtare,
+       solutions/sa_global.json.
 
 Pse e përdorëm:
     Rrezja e vogël (0.5) e zgjidh modelin shpejt, por sheh pak. Rrezja e
@@ -32,8 +38,9 @@ Si ekzekutohet, nga rrënja e projektit (esa_udp.py e kërkon databazën te
     python src/lns.py --hapa 20 --minuta 15 --seed 0   # kërkimi (zgjat orë)
     python src/lns.py --verifiko                       # kontrollon solutions/lns.json
 
-    # nisja dhe dalja mund të zgjidhen, p.sh. për të vazhduar nga SA global:
-    python src/lns.py --nisja solutions/sa_global_milp.json --dalja solutions/lns_sa_global.json
+    # rruga përfundimtare: nga SA global + MILP te zgjidhja 9.592
+    python src/lns.py --nisja solutions/sa_global_milp.json --dalja solutions/sa_global.json --minuta 10 --hapa 30 --seed 1
+    python src/lns.py --nisja solutions/sa_global_milp.json --dalja solutions/sa_global.json --minuta 10 --hapa 12 --seed 2
 """
 import argparse
 import json

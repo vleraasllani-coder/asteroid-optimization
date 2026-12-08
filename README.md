@@ -149,6 +149,8 @@ The problem has **two levels**:
 │   └── 03_kaggle_full_project.ipynb      the whole project in one notebook (runs on Kaggle)
 ├── main.py                               downloads the dataset and prints some numbers
 ├── requirements.txt                      required libraries (minimum versions)
+├── requirements-lock.txt                 exact tested versions
+├── .github/workflows/tests.yml           runs the tests automatically on GitHub
 └── LICENSE                               MIT licence
 ```
 
@@ -165,7 +167,7 @@ All commands are run from the **project's root folder**, because ESA's code look
 ```powershell
 python -m venv venv
 .\venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements-lock.txt   # exact tested versions (or requirements.txt for minimum versions)
 python main.py                # downloads the dataset if it is missing
 ```
 
@@ -185,18 +187,22 @@ python src/sa_global.py --verifiko  # checks the best solution (a few seconds)
 
 **Reproducing the best result (9.592):**
 
+These are the exact commands of the test run that reproduced the saved solution:
+
 ```powershell
-# 1. Global SA (hours). The order and cuts it found are already saved in solutions/sa_global_milp.json
-python src/sa_global.py --minuta 60 --seed 0
-# 1b. Or skip SA: MILP on the saved order and cuts (5 minutes) -> about 9.57
+# 1. MILP on the station order and cuts found by global SA (saved in solutions/sa_global_milp.json) -> 9.575
 python src/sa_global.py --vetem-milp
-# 2. LNS from that solution -> 9.592 (each step up to 10 minutes; about 2 hours)
-python src/lns.py --nisja solutions/sa_global_milp.json --dalja solutions/sa_global.json --minuta 10 --hapa 30
+# 2. LNS from that solution: 9.591 after 20 minutes (seed 1) ...
+python src/lns.py --nisja solutions/sa_global_milp.json --dalja solutions/sa_global.json --minuta 10 --hapa 30 --seed 1
+# ... then continued with seed 2 (it starts from the better of the two files) -> 9.592188 after about 2 hours in total
+python src/lns.py --nisja solutions/sa_global_milp.json --dalja solutions/sa_global.json --minuta 10 --hapa 12 --seed 2
 # 3. Check the final solution with ESA's code
 python src/sa_global.py --verifiko
 ```
 
-The MILP and LNS steps have time limits and use randomness, so a new run can end slightly differently. In a test run of the commands above, step 1b gave 9.575, and `lns.py` raised it to 9.591 within 20 minutes and to **9.592188** (exactly our saved solution, checked with ESA's code) after about 2 hours in total (`--seed 1`, then continued with `--seed 2`). The best solution found is always kept in `solutions/sa_global.json`.
+The order and cuts in step 1 were found by a long global SA run. To search for them again from scratch (hours): `python src/sa_global.py --minuta 60 --seed 0`; it saves its result in `solutions/sa_global_milp.json`.
+
+The MILP and LNS steps have time limits and use randomness, so on another computer the numbers and the time needed can differ slightly (step 1 gave 9.575 in our run and 9.565 in another). The best solution found is always kept in `solutions/sa_global.json`.
 
 Longer searches:
 

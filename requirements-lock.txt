@@ -1,0 +1,14 @@
+# Versionet e sakta me të cilat u testua projekti (Python 3.13).
+# Instalimi:  pip install -r requirements-lock.txt
+# requirements.txt ka vetëm versionet minimale, për kompjuterë ku këto s'instalohen dot.
+numpy==2.5.3
+scipy==1.18.1
+highspy==1.16.0
+matplotlib==3.11.2
+pandas==3.0.5
+requests==2.34.2
+pytest==9.1.1
+# Për notebook-ët
+nbformat==5.11.1
+nbconvert==7.17.2
+ipykernel==7.4.0
